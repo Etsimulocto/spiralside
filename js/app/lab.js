@@ -28,7 +28,7 @@ export const LAB_APPS = [
   {
     id: 'snowflake',
     icon: '❄︎',
-    name: 'snowflake studio',
+    name: "cold's snowflake studio",
     blurb: 'grow, sculpt, and download a six-sided crystal',
     href: '/snowflake-studio/',
   },
