@@ -232,6 +232,12 @@ details{border-top:1px solid var(--line);padding-top:11px}
 summary{padding-block:5px}
 summary::marker{color:var(--cold)}
 .colors{display:grid;gap:6px;margin-top:7px}
+.lighting-modes{display:flex;gap:6px}
+.lighting-modes button{display:inline-flex;align-items:center;gap:5px}
+.lighting-modes button[aria-pressed=true]{border-color:var(--cold);background:#244365}
+.light-state{color:var(--quiet);font:500 10px/1 var(--mono);text-transform:uppercase}
+.lighting-modes button[aria-pressed=true] .light-state{color:var(--ice)}
+.aurora-sliders{display:grid;gap:4px;margin-top:7px}
 input[type=color]{padding:2px;width:42px;height:30px;background:var(--field);border:1px solid var(--line);border-radius:2px}
 .download{display:grid;gap:8px;margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
 button.primary{
@@ -307,7 +313,27 @@ button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
 <label class="slider" title="How far the branches extend from each arm"><span>Reach</span><input type="range" id="reach" min="0" max="100" value="56"><output for="reach">56</output></label>
 <label class="slider" title="How far back from each tip the line starts thinning"><span>Fade distance</span><input type="range" id="fade" min="0" max="100" value="45"><output for="fade">45</output></label>
 </div>
-<div class="inline"><label for="lighting">Lighting</label><select id="lighting"><option value="aurora">Aurora</option><option value="moonlight">Moonlight</option><option value="off">Off</option></select></div>
+<div class="inline">
+<span>Lighting</span>
+<div class="lighting-modes" role="group" aria-label="Lighting">
+<button id="aurora-toggle" type="button" aria-pressed="true" data-lighting="aurora">Aurora <span class="light-state" aria-hidden="true">On</span></button>
+<button id="moonlight-toggle" type="button" aria-pressed="false" data-lighting="moonlight">Moonlight <span class="light-state" aria-hidden="true">Off</span></button>
+</div>
+</div>
+<details id="aurora-settings">
+<summary>Aurora controls</summary>
+<div class="colors">
+<label class="inline">Wave shape <select id="aurora-shape"><option value="silk">Silk</option><option value="ripple">Ripple</option><option value="fold">Fold</option><option value="interference">Interference</option></select></label>
+<label class="inline">First light <input type="color" id="aurora-color-a" value="#47e8d8"></label>
+<label class="inline">Second light <input type="color" id="aurora-color-b" value="#9f8fff"></label>
+</div>
+<div class="aurora-sliders">
+<label class="slider" title="Size of the ribbons and the distance between waves"><span>Scale</span><input type="range" id="aurora-scale" min="0" max="100" value="55"><output for="aurora-scale">55</output></label>
+<label class="slider" title="How far the waves rise and fall across the sky"><span>Wave height</span><input type="range" id="aurora-height" min="0" max="100" value="48"><output for="aurora-height">48</output></label>
+<label class="slider" title="How much irregular drift the ribbons have as they flow"><span>Random motion</span><input type="range" id="aurora-wander" min="0" max="100" value="30"><output for="aurora-wander">30</output></label>
+<label class="slider" title="How fast the waves travel. Zero freezes the current frame."><span>Speed</span><input type="range" id="aurora-speed" min="0" max="100" value="32"><output for="aurora-speed">32</output></label>
+</div>
+</details>
 <details>
 <summary>Background</summary>
 <div class="colors">
@@ -346,6 +372,8 @@ const edits = [];
 let basePattern = 'Feather';
 let geometry, seedKey, width, height, pixelRatio, frame = 0, lightTimer = 0;
 let outlineCache;
+let lightingMode = 'aurora';
+let auroraPhase = 0, lastAuroraTime = null;
 let growthStart = 0, pulse = null, keyboardCursor = false, keyboardRadius = .55;
 let previewMode = null;
 const hint = byId('hint');
@@ -615,8 +643,88 @@ function drawCrystal(context, crystal, x, y, radius, color, {
   context.restore();
 }
 
+function auroraWave(shape, angle, phase) {
+  const base = Math.sin(angle);
+  switch (shape) {
+    case 'ripple':
+      return base * .68 + .32 * Math.sin(angle * 2.8 + phase * .4);
+    case 'fold':
+      return Math.asin(.98 * base) / Math.asin(.98);
+    case 'interference':
+      return base * (.58 + .42 * Math.cos(angle * .43 + phase * .6))
+        + .23 * Math.sin(angle * 1.72 - phase * .4);
+    default:
+      return base;
+  }
+}
+
+function auroraNoise(position, seed) {
+  const sample = index => {
+    const value = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
+    return 2 * (value - Math.floor(value)) - 1;
+  };
+  const index = Math.floor(position);
+  const fraction = position - index;
+  const blend = fraction * fraction * (3 - 2 * fraction);
+  const left = sample(index);
+  return left + (sample(index + 1) - left) * blend;
+}
+
+function drawAurora(context, w, h, phase) {
+  const scale = Number(byId('aurora-scale').value) / 100;
+  const height = Number(byId('aurora-height').value) / 100;
+  const wander = Number(byId('aurora-wander').value) / 100;
+  const shape = byId('aurora-shape').value;
+  const colors = [byId('aurora-color-a').value, byId('aurora-color-b').value];
+  const period = .35 + scale * .72;
+  const layers = [
+    { top: -.98, bottom: .72, alpha: .09 },
+    { top: -.68, bottom: .48, alpha: .13 },
+    { top: -.41, bottom: .31, alpha: .19 },
+    { top: -.14, bottom: .12, alpha: .22 },
+    { top: -.022, bottom: .025, alpha: .37 },
+  ];
+  context.save();
+  for (let ribbon = 0; ribbon < 3; ribbon++) {
+    const points = [];
+    const travel = phase * (1 + ribbon * .13);
+    const amplitude = h * .18 * height;
+    for (let step = 0; step <= 64; step++) {
+      const u = step / 64;
+      const angle = (u / period) * Math.PI * 2 - travel + ribbon * 1.7;
+      const drift = wander * h * .12 * auroraNoise(u * 3.1 - travel * .27, ribbon + 1);
+      const y = h * (.25 + ribbon * .135) + amplitude * auroraWave(shape, angle, phase) + drift;
+      const thickness = h * (.06 + scale * .11) * (.76 + .24 * Math.cos(angle + .9));
+      points.push([u * w, y, thickness]);
+    }
+    const first = colors[ribbon % 2];
+    const second = colors[(ribbon + 1) % 2];
+    const color = context.createLinearGradient(0, 0, w, 0);
+    color.addColorStop(0, first + '00');
+    color.addColorStop(.19, first);
+    color.addColorStop(.7, second);
+    color.addColorStop(1, second + '00');
+    context.fillStyle = color;
+    for (const layer of layers) {
+      const band = new Path2D();
+      band.moveTo(0, points[0][1] + layer.top * points[0][2]);
+      for (const [x, y, thickness] of points) band.lineTo(x, y + layer.top * thickness);
+      for (let index = points.length - 1; index >= 0; index--) {
+        const [x, y, thickness] = points[index];
+        band.lineTo(x, y + layer.bottom * thickness);
+      }
+      band.closePath();
+      context.globalAlpha = layer.alpha * (1 - ribbon * .16);
+      context.fill(band);
+    }
+  }
+  context.restore();
+}
+
 function drawBacklight(context, w, h, lighting, phase) {
-  if (lighting === 'moonlight') {
+  if (lighting === 'aurora') {
+    drawAurora(context, w, h, phase);
+  } else if (lighting === 'moonlight') {
     const x = w * .28;
     const y = h * .23;
     const light = context.createRadialGradient(x, y, 0, x, y, Math.min(w, h) * .7);
@@ -625,29 +733,6 @@ function drawBacklight(context, w, h, lighting, phase) {
     light.addColorStop(1, '#78a5ff00');
     context.fillStyle = light;
     context.fillRect(0, 0, w, h);
-  } else if (lighting === 'aurora') {
-    const drift = Math.sin(phase * .6) * w * .09;
-    const sway = Math.cos(phase * .75) * h * .065;
-    const ribbons = [
-      { lift: .19, color: '#7d8dff62', glow: '#bf82ff28' },
-      { lift: .33, color: '#47ead878', glow: '#388dff3d' },
-    ];
-    for (const { lift, color, glow } of ribbons) {
-      const y = h * lift + sway;
-      const band = context.createLinearGradient(0, y - h * .16, 0, y + h * .28);
-      band.addColorStop(0, '#00000000');
-      band.addColorStop(.38, glow);
-      band.addColorStop(.62, color);
-      band.addColorStop(1, '#00000000');
-      context.fillStyle = band;
-      context.beginPath();
-      context.moveTo(-w * .08, y + h * .19);
-      context.bezierCurveTo(w * .22 + drift, y - h * .22, w * .56 + drift, y + h * .18, w * 1.08, y - h * .13);
-      context.lineTo(w * 1.08, y + h * .05);
-      context.bezierCurveTo(w * .59 + drift, y + h * .31, w * .25 + drift, y - h * .01, -w * .08, y + h * .35);
-      context.closePath();
-      context.fill();
-    }
   }
 }
 
@@ -657,7 +742,7 @@ function artRadius(w, h) {
 
 function renderArtwork(context, w, h, progress, transparent, { phase = 0, flash = null } = {}) {
   const radius = artRadius(w, h);
-  const lighting = byId('lighting').value;
+  const lighting = lightingMode;
   context.clearRect(0, 0, w, h);
   if (!transparent) {
     const first = byId('color-a').value;
@@ -718,7 +803,13 @@ function paint(now = performance.now()) {
   const motion = !reducedMotion.matches;
   const age = growthStart ? (now - growthStart) / 1050 : 1;
   const progress = motion && age < 1 ? geometry.extent * (1 - (1 - clamp(age, 0, 1)) ** 2) : Infinity;
-  const lighting = byId('lighting').value;
+  const lighting = lightingMode;
+  const speed = Number(byId('aurora-speed').value);
+  const flowing = motion && lighting === 'aurora' && speed > 0 && !document.hidden;
+  if (flowing && lastAuroraTime !== null) {
+    auroraPhase += clamp(now - lastAuroraTime, 0, 120) * speed * .000028;
+  }
+  lastAuroraTime = flowing ? now : null;
   const ringAge = pulse ? clamp((now - pulse.start) / 740, 0, 1) : 1;
   const activePulse = motion && ringAge < 1;
   const showRing = activePulse && lighting === 'off';
@@ -730,7 +821,7 @@ function paint(now = performance.now()) {
       strength: 1 - ringAge ** 1.5,
     };
   }
-  renderArtwork(ctx, width, height, progress, false, { phase: motion ? now / 1800 : 0, flash });
+  renderArtwork(ctx, width, height, progress, false, { phase: motion ? auroraPhase : 0, flash });
   if (showRing || keyboardCursor) {
     const position = showRing ? pulse.radius : keyboardRadius;
     const radius = artRadius(width, height) * geometry.length * position;
@@ -744,7 +835,7 @@ function paint(now = performance.now()) {
     ctx.restore();
   }
   if (motion && (age < 1 || activePulse)) queuePaint();
-  else if (motion && lighting === 'aurora' && !document.hidden) lightTimer = setTimeout(queuePaint, 48);
+  else if (flowing) lightTimer = setTimeout(queuePaint, 48);
 }
 
 function settings() {
@@ -810,14 +901,14 @@ byId('catch').addEventListener('click', () => {
   byId('seed').dispatchEvent(new Event('input'));
 });
 const palettes = [
-  ['#192c57', '#080918', '#e8f5ff'],
-  ['#261b4a', '#0b091f', '#e8dbff'],
-  ['#114245', '#06171f', '#c1fff2'],
-  ['#3b2345', '#10091d', '#ffe1f5'],
-  ['#163958', '#09121d', '#bde7ff'],
-  ['#283854', '#10111b', '#f7edda'],
+  ['#192c57', '#080918', '#e8f5ff', '#47e8d8', '#9f8fff'],
+  ['#261b4a', '#0b091f', '#e8dbff', '#a990ff', '#db77f2'],
+  ['#114245', '#06171f', '#c1fff2', '#70ffc1', '#4daeff'],
+  ['#3b2345', '#10091d', '#ffe1f5', '#ff79c6', '#7b9aff'],
+  ['#163958', '#09121d', '#bde7ff', '#62edff', '#6e79ff'],
+  ['#283854', '#10111b', '#f7edda', '#ffce87', '#a18dff'],
 ];
-const colorFields = ['color-a', 'color-b', 'ice'];
+const colorFields = ['color-a', 'color-b', 'ice', 'aurora-color-a', 'aurora-color-b'];
 const randomizeRanges = {
   cold: [8, 96],
   moisture: [18, 90],
@@ -860,9 +951,38 @@ byId('randomize').addEventListener('click', () => {
   hint.textContent = 'Shape and colors randomized. Tap near an arm to grow branches.';
   rebuild({ animate: true });
 });
-byId('lighting').addEventListener('input', queuePaint);
-reducedMotion.addEventListener('change', queuePaint);
-document.addEventListener('visibilitychange', queuePaint);
+const lightingButtons = [...document.querySelectorAll('[data-lighting]')];
+for (const button of lightingButtons) {
+  button.addEventListener('click', () => {
+    const mode = button.dataset.lighting;
+    lightingMode = lightingMode === mode ? 'off' : mode;
+    lastAuroraTime = null;
+    for (const toggle of lightingButtons) {
+      const active = toggle.dataset.lighting === lightingMode;
+      toggle.setAttribute('aria-pressed', String(active));
+      toggle.querySelector('.light-state').textContent = active ? 'On' : 'Off';
+    }
+    queuePaint();
+  });
+}
+for (const id of ['aurora-scale', 'aurora-height', 'aurora-wander', 'aurora-speed']) {
+  const input = byId(id);
+  syncSlider(input);
+  input.addEventListener('input', () => {
+    if (id === 'aurora-speed') lastAuroraTime = null;
+    syncSlider(input);
+    queuePaint();
+  });
+}
+byId('aurora-shape').addEventListener('change', queuePaint);
+reducedMotion.addEventListener('change', () => {
+  lastAuroraTime = null;
+  queuePaint();
+});
+document.addEventListener('visibilitychange', () => {
+  lastAuroraTime = null;
+  queuePaint();
+});
 for (const id of ['background', ...colorFields]) {
   byId(id).addEventListener('input', () => {
     const solid = byId('background').value === 'solid';
@@ -939,7 +1059,7 @@ byId('download').addEventListener('click', () => {
   const exportCanvas = document.createElement('canvas');
   exportCanvas.width = exportCanvas.height = 2048;
   renderArtwork(exportCanvas.getContext('2d'), 2048, 2048, Infinity, byId('transparent').checked, {
-    phase: reducedMotion.matches ? 0 : performance.now() / 1800,
+    phase: reducedMotion.matches ? 0 : auroraPhase,
   });
   const name = byId('seed').value.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
   exportCanvas.toBlob(blob => {
