@@ -219,7 +219,7 @@ legend,.label,summary{
 .choice input{opacity:0;position:absolute;width:1px;height:1px}
 .choice canvas{width:34px;height:34px}
 .sliders{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}
-.slider{display:grid;grid-template-columns:79px minmax(0,1fr) 32px;align-items:center;gap:9px;min-height:28px}
+.slider{display:grid;grid-template-columns:101px minmax(0,1fr) 32px;align-items:center;gap:9px;min-height:28px}
 input[type=range]{width:100%;margin:0;height:26px;appearance:none;background:transparent}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--cold) var(--fill,0%),#3d4d70 var(--fill,0%))}
 input[type=range]::-moz-range-track{height:3px;background:#3d4d70}
@@ -298,6 +298,8 @@ button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
 <label class="slider"><span>Cold</span><input type="range" id="cold" min="0" max="100" value="55"><output for="cold">55</output></label>
 <label class="slider"><span>Moisture</span><input type="range" id="moisture" min="0" max="100" value="63"><output for="moisture">63</output></label>
 <label class="slider" title="Width at each growth node, from a fine line to nearly the spacing between nodes."><span>Node width</span><input type="range" id="node-width" min="0" max="100" value="60"><output for="node-width">60</output></label>
+<label class="slider" title="Space the preset nodes along each main arm. Tapped nodes stay where you placed them."><span>Node 1 spacing</span><input type="range" id="node-1-spacing" min="0" max="100" value="50"><output for="node-1-spacing">50</output></label>
+<label class="slider" title="Space the secondary nodes and fork junctions along each branch."><span>Node 2 spacing</span><input type="range" id="node-2-spacing" min="0" max="100" value="50"><output for="node-2-spacing">50</output></label>
 <label class="slider" title="How far the branches extend from each arm"><span>Reach</span><input type="range" id="reach" min="0" max="100" value="56"><output for="reach">56</output></label>
 <label class="slider" title="How far back from each tip the line starts thinning"><span>Fade distance</span><input type="range" id="fade" min="0" max="100" value="45"><output for="fade">45</output></label>
 </div>
@@ -324,7 +326,13 @@ const byId = id => document.getElementById(id);
 const canvas = byId('flake');
 const stage = byId('stage');
 const ctx = canvas.getContext('2d');
-const patterns = ['Feather', 'Fork', 'Star', 'Lace'];
+const primaryLayouts = {
+  Feather: { first: .21, last: .85, curve: 1 },
+  Fork: { first: .34, last: .89, curve: 1.35 },
+  Star: { first: .19, last: .77, curve: 2 },
+  Lace: { first: .26, last: .88, curve: .76 },
+};
+const patterns = Object.keys(primaryLayouts);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const radians = degrees => degrees * Math.PI / 180;
@@ -352,47 +360,63 @@ function randomSource(seed) {
   };
 }
 
-function branch(lines, x, y, angle, length, thickness, spacing, levels, twist, factor) {
-  const [endX, endY] = polar(x, y, length, angle);
+function nodeRange(first, last, spacing, min, max) {
+  if (spacing < .5) {
+    const center = (first + last) / 2;
+    const scale = .22 + 1.56 * spacing;
+    return [center + (first - center) * scale, center + (last - center) * scale];
+  }
+  const spread = 2 * spacing - 1;
+  return [first + (min - first) * spread, last + (max - last) * spread];
+}
+
+function branch(lines, x, y, angle, length, thickness, spacing, levels, twist, factor, secondary) {
+  const junctionDistance = levels > 0 ? length * (.55 + .9 * secondary) : length;
+  const [endX, endY] = polar(x, y, junctionDistance, angle);
   lines.push([x, y, endX, endY, thickness, levels > 0 ? .52 : 0, spacing]);
   if (levels <= 0) return;
   const childLength = length * factor;
   for (const direction of [-1, 1]) {
     branch(lines, endX, endY, angle + twist * direction, childLength,
-      thickness * .65, childLength, levels - 1, twist * .83, factor);
+      thickness * .65, childLength, levels - 1, twist * .83, factor, secondary);
   }
 }
 
-function patternAt(lines, pattern, x, span, angle, thickness, spacing, detail) {
+function patternAt(lines, pattern, x, span, angle, thickness, spacing, detail, secondary) {
   for (const sign of [-1, 1]) {
     const direction = angle * sign;
     const [tipX, tipY] = polar(x, 0, span, direction);
     if (pattern === 'Fork') {
-      branch(lines, x, 0, direction, span, thickness, spacing, detail > .5 ? 2 : 1, radians(35), .43);
+      branch(lines, x, 0, direction, span, thickness, spacing, detail > .5 ? 2 : 1, radians(35), .43, secondary);
       continue;
     }
     lines.push([x, 0, tipX, tipY, thickness, 0, spacing]);
     if (pattern === 'Star') {
-      const shoulderX = x + (tipX - x) * .62;
-      const shoulderY = tipY * .62;
-      lines.push([shoulderX, shoulderY, tipX + span * .21, tipY * .64, thickness * .62, 0, span * .38]);
+      const fraction = .3 + .64 * secondary;
+      const dx = (tipX - x) * (fraction - .62);
+      const dy = tipY * (fraction - .62);
+      lines.push([x + (tipX - x) * fraction, tipY * fraction,
+        tipX + span * .21 + dx, tipY * .64 + dy, thickness * .62, 0,
+        span * Math.min(fraction, 1 - fraction)]);
       continue;
     }
     const count = pattern === 'Lace' ? 3 + Math.round(detail * 2) : 2 + Math.round(detail);
-    const jointSpacing = span / (count + 1);
-    for (let index = 1; index <= count; index++) {
-      const fraction = index / (count + 1);
+    const [first, last] = nodeRange(1 / (count + 1), count / (count + 1), secondary, .08, .92);
+    const step = (last - first) / (count - 1);
+    for (let index = 0; index < count; index++) {
+      const fraction = first + index * step;
+      const jointSpacing = span * Math.min(step, fraction, 1 - fraction);
       const jointX = x + (tipX - x) * fraction;
       const jointY = tipY * fraction;
-      const sprig = span * (.36 - fraction * .19);
+      const sprig = span * (.36 - (index + 1) / (count + 1) * .19);
       if (pattern === 'Lace') {
         for (const turn of [-1, 1]) {
           branch(lines, jointX, jointY, direction + turn * radians(53), sprig,
-            thickness * .58, jointSpacing, detail > .45 ? 1 : 0, radians(35), .47);
+            thickness * .58, jointSpacing, detail > .45 ? 1 : 0, radians(35), .47, secondary);
         }
       } else {
         branch(lines, jointX, jointY, direction - sign * radians(38), sprig,
-          thickness * .52, jointSpacing, 0, 0, 0);
+          thickness * .52, jointSpacing, 0, 0, 0, secondary);
       }
     }
   }
@@ -404,7 +428,7 @@ function branchDensity(pattern, moisture) {
   return 1;
 }
 
-function buildCrystal(seed, pattern, cold, moisture, reach, additions = []) {
+function buildCrystal(seed, pattern, cold, moisture, reach, primary = .5, secondary = .5, additions = []) {
   const random = randomSource(hash(seed));
   const length = .94 + random() * .06;
   const broad = 1 - cold;
@@ -417,14 +441,17 @@ function buildCrystal(seed, pattern, cold, moisture, reach, additions = []) {
     { radius: edge * 1.53, thickness: thickness * .29 },
   ];
   const count = 2 + Math.round(moisture * (pattern === 'Star' ? 5 : 7));
+  const layout = primaryLayouts[pattern];
+  const [first, last] = nodeRange(layout.first, layout.last, primary, .13, .94);
+  const jitterScale = Math.min(1, (last - first) / (layout.last - layout.first));
   const branchGroups = [];
   for (let index = 0; index < count; index++) {
     const fraction = index / (count - 1);
-    const position = pattern === 'Star' ? .19 + fraction * fraction * .58
-      : pattern === 'Fork' ? .34 + fraction * .55 : .21 + fraction * .64;
-    const root = (position + (random() - .5) * .035) * length;
+    const position = fraction ** layout.curve;
+    const root = (first + (last - first) * position + (random() - .5) * .035 * jitterScale) * length;
+    const presetPosition = layout.first + (layout.last - layout.first) * position;
     const reachFactor = pattern === 'Star' ? 1.24 - fraction * .7 : 1.05 - fraction * .48;
-    const span = (.19 + reach * .33 + .36 * reach ** 3) * (position * .77 + .45) * reachFactor * (.87 + random() * .25);
+    const span = (.19 + reach * .33 + .36 * reach ** 3) * (presetPosition * .77 + .45) * reachFactor * (.87 + random() * .25);
     branchGroups.push({ root, pattern, span, angle, width: thickness * (.64 - fraction * .29), moisture });
   }
   if (broad > .44) {
@@ -454,7 +481,7 @@ function buildCrystal(seed, pattern, cold, moisture, reach, additions = []) {
       return distance ? Math.min(nearest, distance) : nearest;
     }, Math.min(group.root, length - group.root));
     patternAt(lines, group.pattern, group.root, group.span, group.angle,
-      group.width / Math.sqrt(density), spacing, group.moisture);
+      group.width / Math.sqrt(density), spacing, group.moisture, secondary);
   }
   const extent = Math.max(...lines.map(([x1, y1, x2, y2]) =>
     Math.max(Math.hypot(x1, y1), Math.hypot(x2, y2))));
@@ -624,7 +651,7 @@ function paint(now = performance.now()) {
 }
 
 function settings() {
-  return ['cold', 'moisture', 'reach'].map(id => Number(byId(id).value) / 100);
+  return ['cold', 'moisture', 'reach', 'node-1-spacing', 'node-2-spacing'].map(id => Number(byId(id).value) / 100);
 }
 
 function rebuild({ animate = false } = {}) {
@@ -685,7 +712,7 @@ byId('catch').addEventListener('click', () => {
   byId('seed').value = prefix[bits[0] % prefix.length] + ' ' + suffix[bits[1] % suffix.length] + ' ' + (bits[2] % 10000);
   byId('seed').dispatchEvent(new Event('input'));
 });
-for (const id of ['cold', 'moisture', 'reach', 'fade', 'node-width']) {
+for (const id of ['cold', 'moisture', 'reach', 'node-1-spacing', 'node-2-spacing', 'fade', 'node-width']) {
   const input = byId(id);
   const output = document.querySelector('output[for="' + id + '"]');
   input.style.setProperty('--fill', input.value + '%');
