@@ -154,17 +154,19 @@ h1 span{display:inline-block;color:var(--ice)}
 }
 #flake{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
 #flake:focus-visible{outline-offset:-9px}
-.stage-tools,.caption{position:absolute;z-index:3}
-.stage-tools{right:16px;top:15px;display:flex;gap:6px}
-.stage-tools button,.caption span{background:#101a30ed}
-.caption{bottom:14px;left:14px;right:14px;margin:0;pointer-events:none;text-align:center}
-.caption span{
-  display:inline-block;
+.stage-tools{position:absolute;z-index:3;right:16px;top:15px;display:flex;gap:6px}
+.stage-tools button{background:#101a30ed}
+.tap-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
   border:1px solid #5978a180;
-  padding:5px 10px;
+  padding:5px 8px;
   color:var(--quiet);
   font-size:12px;
 }
+#edit-count{color:var(--ice);font:500 11px/1.2 var(--mono);white-space:nowrap}
 .stage:fullscreen,.stage.expanded{border:0;background:#07091a}
 .stage:fullscreen #flake,.stage.expanded #flake{height:100dvh}
 .stage.expanded{position:fixed;inset:0;z-index:10}
@@ -291,7 +293,6 @@ button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
 <section class="stage" id="stage" aria-label="Snowflake canvas">
 <canvas id="flake" tabindex="0" aria-label="Snowflake. Tap near an arm to add branches. With the keyboard, use left and right arrows to set the distance, then Enter to add branches."></canvas>
 <div class="stage-tools"><button id="undo" type="button" disabled>Undo</button><button id="fullscreen" type="button">Fullscreen</button></div>
-<p class="caption"><span id="hint" role="status">Tap near an arm to grow branches on all six sides.</span></p>
 </section>
 <aside class="controls" aria-label="Crystal controls">
 <label class="field"><span class="label">Name</span><input id="seed" type="text" maxlength="80" placeholder="Type a name" autocomplete="off" value="First Snow"></label>
@@ -304,6 +305,7 @@ button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
 <div class="patterns" id="patterns"></div>
 </fieldset>
 <div class="inline"><label for="tap-pattern">Tap pattern</label><select id="tap-pattern"><option value="base">Match crystal</option><option>Feather</option><option>Fork</option><option>Star</option><option>Lace</option></select></div>
+<div class="tap-status" role="status"><span id="hint">Tap near an arm to grow branches.</span><span id="edit-count">0 edits</span></div>
 <div class="sliders">
 <label class="slider"><span>Cold</span><input type="range" id="cold" min="0" max="100" value="55"><output for="cold">55</output></label>
 <label class="slider"><span>Moisture</span><input type="range" id="moisture" min="0" max="100" value="63"><output for="moisture">63</output></label>
@@ -372,11 +374,12 @@ const edits = [];
 let basePattern = 'Feather';
 let geometry, seedKey, width, height, pixelRatio, frame = 0, lightTimer = 0;
 let outlineCache;
-let lightingMode = 'aurora';
+const lights = { aurora: true, moonlight: false };
 let auroraPhase = 0, lastAuroraTime = null;
 let growthStart = 0, pulse = null, keyboardCursor = false, keyboardRadius = .55;
 let previewMode = null;
 const hint = byId('hint');
+const editCount = byId('edit-count');
 
 function hash(value) {
   let state = 2166136261;
@@ -604,26 +607,27 @@ function crystalOutline(crystal, progress, fade, nodeWidth, moisture) {
 }
 
 function drawCrystal(context, crystal, x, y, radius, color, {
-  progress = Infinity, fade = .45, nodeWidth = .4, moisture = .58, lighting = 'off', flash = null,
+  progress = Infinity, fade = .45, nodeWidth = .4, moisture = .58, lighting = {}, flash = null,
 } = {}) {
   const path = crystalOutline(crystal, progress, fade, nodeWidth, moisture);
   const glowScale = Math.abs(context.getTransform().a);
+  const lit = lighting.aurora || lighting.moonlight;
   context.save();
   context.translate(x, y);
   context.scale(radius, radius);
   context.fillStyle = color;
-  if (lighting !== 'off') {
+  if (lit) {
     context.shadowBlur = clamp(radius * .053, 5, 42) * glowScale;
     context.shadowColor = color + 'be';
   }
   context.fill(path);
   context.shadowBlur = 0;
   context.shadowColor = 'transparent';
-  if (lighting !== 'off') {
+  if (lit) {
     const sheen = context.createLinearGradient(-.65, -.8, .8, .7);
-    sheen.addColorStop(0, '#ffffffcc');
+    sheen.addColorStop(0, lighting.moonlight ? '#ffffffff' : '#ffffffcc');
     sheen.addColorStop(.48, '#ffffff00');
-    sheen.addColorStop(1, lighting === 'aurora' ? '#aad7ffb8' : '#cfddff80');
+    sheen.addColorStop(1, lighting.aurora ? '#aad7ffb8' : '#cfddff80');
     context.fillStyle = sheen;
     context.fill(path);
   }
@@ -722,9 +726,7 @@ function drawAurora(context, w, h, phase) {
 }
 
 function drawBacklight(context, w, h, lighting, phase) {
-  if (lighting === 'aurora') {
-    drawAurora(context, w, h, phase);
-  } else if (lighting === 'moonlight') {
+  if (lighting.moonlight) {
     const x = w * .28;
     const y = h * .23;
     const light = context.createRadialGradient(x, y, 0, x, y, Math.min(w, h) * .7);
@@ -734,6 +736,7 @@ function drawBacklight(context, w, h, lighting, phase) {
     context.fillStyle = light;
     context.fillRect(0, 0, w, h);
   }
+  if (lighting.aurora) drawAurora(context, w, h, phase);
 }
 
 function artRadius(w, h) {
@@ -742,7 +745,6 @@ function artRadius(w, h) {
 
 function renderArtwork(context, w, h, progress, transparent, { phase = 0, flash = null } = {}) {
   const radius = artRadius(w, h);
-  const lighting = lightingMode;
   context.clearRect(0, 0, w, h);
   if (!transparent) {
     const first = byId('color-a').value;
@@ -755,7 +757,7 @@ function renderArtwork(context, w, h, progress, transparent, { phase = 0, flash 
       context.fillStyle = gradient;
     }
     context.fillRect(0, 0, w, h);
-    drawBacklight(context, w, h, lighting, phase);
+    drawBacklight(context, w, h, lights, phase);
     const random = randomSource(12327);
     context.fillStyle = byId('ice').value;
     for (let i = 0; i < 135; i++) {
@@ -774,7 +776,7 @@ function renderArtwork(context, w, h, progress, transparent, { phase = 0, flash 
     fade: Number(byId('fade').value) / 100,
     nodeWidth: Number(byId('node-width').value) / 100,
     moisture: Number(byId('moisture').value) / 100,
-    lighting,
+    lighting: lights,
     flash,
   });
 }
@@ -803,18 +805,18 @@ function paint(now = performance.now()) {
   const motion = !reducedMotion.matches;
   const age = growthStart ? (now - growthStart) / 1050 : 1;
   const progress = motion && age < 1 ? geometry.extent * (1 - (1 - clamp(age, 0, 1)) ** 2) : Infinity;
-  const lighting = lightingMode;
+  const lit = lights.aurora || lights.moonlight;
   const speed = Number(byId('aurora-speed').value);
-  const flowing = motion && lighting === 'aurora' && speed > 0 && !document.hidden;
+  const flowing = motion && lights.aurora && speed > 0 && !document.hidden;
   if (flowing && lastAuroraTime !== null) {
     auroraPhase += clamp(now - lastAuroraTime, 0, 120) * speed * .000028;
   }
   lastAuroraTime = flowing ? now : null;
   const ringAge = pulse ? clamp((now - pulse.start) / 740, 0, 1) : 1;
   const activePulse = motion && ringAge < 1;
-  const showRing = activePulse && lighting === 'off';
+  const showRing = activePulse && !lit;
   let flash = null;
-  if (activePulse && lighting !== 'off') {
+  if (activePulse && lit) {
     const start = pulse.radius * geometry.length;
     flash = {
       radius: start + (geometry.extent - start) * (1 - (1 - ringAge) ** 2),
@@ -851,6 +853,7 @@ function rebuild({ animate = false } = {}) {
   }
   geometry = buildCrystal(key, basePattern, ...settings(), edits);
   byId('undo').disabled = !edits.length;
+  editCount.textContent = edits.length + (edits.length === 1 ? ' edit' : ' edits');
   growthStart = animate ? performance.now() : 0;
   queuePaint();
 }
@@ -859,12 +862,12 @@ function addBranch(radius) {
   const selected = byId('tap-pattern').value;
   const pattern = selected === 'base' ? basePattern : selected;
   if (edits.length >= 40) {
-    hint.textContent = '40 edits added. Undo a branch to make room.';
+    hint.textContent = 'Undo a branch to make room.';
     return;
   }
   edits.push({ radius, pattern });
   pulse = { start: performance.now(), radius };
-  hint.textContent = pattern + ' branches added · ' + edits.length + (edits.length === 1 ? ' edit' : ' edits');
+  hint.textContent = pattern + ' branches added.';
   rebuild();
 }
 
@@ -890,7 +893,7 @@ for (const pattern of patterns) {
 }
 
 byId('seed').addEventListener('input', () => {
-  hint.textContent = 'Tap near an arm to grow branches on all six sides.';
+  hint.textContent = 'Tap near an arm to grow branches.';
   rebuild({ animate: true });
 });
 byId('catch').addEventListener('click', () => {
@@ -948,20 +951,17 @@ byId('randomize').addEventListener('click', () => {
   const otherPalettes = palettes.filter(palette => palette.some((color, index) => color !== byId(colorFields[index]).value));
   const palette = otherPalettes[rolls.at(-1) % otherPalettes.length];
   colorFields.forEach((id, index) => { byId(id).value = palette[index]; });
-  hint.textContent = 'Shape and colors randomized. Tap near an arm to grow branches.';
+  hint.textContent = 'Shape and colors randomized.';
   rebuild({ animate: true });
 });
 const lightingButtons = [...document.querySelectorAll('[data-lighting]')];
 for (const button of lightingButtons) {
   button.addEventListener('click', () => {
     const mode = button.dataset.lighting;
-    lightingMode = lightingMode === mode ? 'off' : mode;
-    lastAuroraTime = null;
-    for (const toggle of lightingButtons) {
-      const active = toggle.dataset.lighting === lightingMode;
-      toggle.setAttribute('aria-pressed', String(active));
-      toggle.querySelector('.light-state').textContent = active ? 'On' : 'Off';
-    }
+    lights[mode] = !lights[mode];
+    if (mode === 'aurora') lastAuroraTime = null;
+    button.setAttribute('aria-pressed', String(lights[mode]));
+    button.querySelector('.light-state').textContent = lights[mode] ? 'On' : 'Off';
     queuePaint();
   });
 }
@@ -1019,7 +1019,7 @@ canvas.addEventListener('keydown', event => {
 byId('undo').addEventListener('click', () => {
   edits.pop();
   pulse = null;
-  hint.textContent = 'Branch edit undone · ' + edits.length + ' left';
+  hint.textContent = 'Branch edit undone.';
   rebuild();
 });
 
