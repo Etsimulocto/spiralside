@@ -433,11 +433,11 @@ function buildCrystal(seed, pattern, cold, moisture, reach, additions = []) {
     }
   }
   for (const edit of additions) {
-    const span = (.13 + edit.reach * .28 + .30 * edit.reach ** 3) * (.51 + edit.radius * .64);
+    const span = (.13 + reach * .28 + .30 * reach ** 3) * (.51 + edit.radius * .64);
     branchGroups.push({
       root: edit.radius * length, pattern: edit.pattern, span,
-      angle: radians(47 + (1 - edit.cold) * 14),
-      width: thickness * .58, moisture: edit.moisture,
+      angle: radians(47 + (1 - cold) * 14),
+      width: thickness * .58, moisture,
     });
   }
   for (const group of branchGroups) {
@@ -609,14 +609,13 @@ function rebuild({ animate = false } = {}) {
 }
 
 function addBranch(radius) {
-  const [cold, moisture, reach] = settings();
   const selected = byId('tap-pattern').value;
   const pattern = selected === 'base' ? basePattern : selected;
   if (edits.length >= 40) {
     hint.textContent = '40 edits added. Undo a branch to make room.';
     return;
   }
-  edits.push({ radius, pattern, cold, moisture, reach });
+  edits.push({ radius, pattern });
   pulse = { start: performance.now(), radius };
   hint.textContent = pattern + ' branches added · ' + edits.length + (edits.length === 1 ? ' edit' : ' edits');
   rebuild();
