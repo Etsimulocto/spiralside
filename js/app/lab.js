@@ -26,6 +26,13 @@
 //   tag    : optional small badge (e.g. "usb" = needs a plugged-in device)
 export const LAB_APPS = [
   {
+    id: 'snowflake',
+    icon: '❄︎',
+    name: 'snowflake studio',
+    blurb: 'grow, sculpt, and download a six-sided crystal',
+    href: '/snowflake-studio/',
+  },
+  {
     id: 'jarz',
     icon: '✦',                  // four-point star
     name: 'happy jarz',

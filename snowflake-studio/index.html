@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1420">
+<title>Snowflake Studio · SpiralSide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#0a1420;--panel:#101e2c;--border:#283b4d;--quiet:#a7bcce;--ink:#eff9ff;--ice:#bcebff}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+button,input,select{font:inherit}
+button,select,input[type=text]{border:1px solid var(--border);border-radius:8px;background:#0b1927;color:var(--ink);padding:.55rem .72rem}
+button,select,input[type=color],input[type=range]{cursor:pointer}
+button:hover,select:hover{border-color:#78bdd7}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #9be1ff;outline-offset:3px}
+main{max-width:1360px;margin:auto;padding:clamp(14px,3vw,36px)}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 18px}
+header a{color:var(--quiet);text-decoration:none;font-size:13px}
+header a:hover{color:white}
+h1{font:normal clamp(34px,5vw,64px)/1 Georgia,serif;letter-spacing:-.055em;margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(278px,310px);gap:14px;align-items:start}
+.stage{position:relative;isolation:isolate;min-width:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#081625}
+#flake{width:100%;height:clamp(610px,75svh,820px);display:block;cursor:crosshair;touch-action:manipulation}
+.stage-tools{position:absolute;right:14px;top:14px;display:flex;gap:6px}
+.stage-tools button{background:#0a1827ed}
+.caption{position:absolute;bottom:13px;left:14px;right:14px;margin:0;pointer-events:none;text-align:center}
+.caption span{display:inline-block;background:#0a1827ed;color:#e4f4fe;border-radius:30px;padding:6px 13px;font-size:12px}
+.stage:fullscreen,.stage.expanded{border:0;border-radius:0;background:#081625}
+.stage:fullscreen #flake,.stage.expanded #flake{height:100dvh}
+.stage.expanded{position:fixed;inset:0;z-index:10}
+body:has(.stage.expanded){overflow:hidden}
+.controls{padding:15px 16px;background:var(--panel);border:1px solid var(--border);border-radius:16px;display:grid;gap:12px}
+.field{display:grid;gap:6px;min-width:0}
+.field input[type=text]{min-width:0;width:100%}
+.inline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend,.label{font-weight:650}
+.patterns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+.choice{position:relative;display:grid;justify-items:center;gap:3px;border:1px solid var(--border);border-radius:7px;background:#0b1927;padding:4px 0;font-size:11px;cursor:pointer}
+.choice:has(:checked){background:#173445;border-color:#83c9e2;color:var(--ice)}
+.choice:has(:focus-visible){outline:2px solid #9be1ff;outline-offset:2px}
+.choice input{opacity:0;position:absolute;width:1px;height:1px}
+.choice canvas{width:34px;height:34px}
+.sliders{display:grid;gap:7px}
+.slider{display:grid;grid-template-columns:74px minmax(0,1fr) 24px;align-items:center;gap:7px}
+input[type=range]{width:100%;margin:0;accent-color:#9ad7ee}
+output{color:var(--quiet);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--border);padding-top:9px}
+summary{cursor:pointer;font-weight:650}
+.colors{display:grid;gap:7px;margin-top:7px}
+input[type=color]{padding:2px;width:43px;height:30px;background:#0b1927;border:1px solid var(--border);border-radius:6px}
+.download{display:grid;gap:6px;border-top:1px solid var(--border);padding-top:10px}
+.primary{background:var(--ice);border-color:var(--ice);color:#0a1b29;font-weight:750}
+.primary:hover{background:#ddf5ff}
+.check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--quiet)}
+.check input{accent-color:#a6dbef}
+#status{color:var(--quiet);font-size:12px}
+#status:empty{display:none}
+@media(max-width:760px){
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ #flake{height:clamp(330px,53svh,565px)}
+ .stage-tools{right:8px;top:8px}
+ .stage-tools button{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Snowflake Studio</h1><a href="https://www.spiralside.com/">SpiralSide ↗</a></header>
+<div class="workspace">
+<section class="stage" id="stage" aria-label="Snowflake canvas">
+<canvas id="flake" tabindex="0" aria-label="Snowflake. Tap near an arm to add branches. With the keyboard, use left and right arrows to set the distance, then Enter to add branches."></canvas>
+<div class="stage-tools"><button id="undo" type="button" disabled>Undo</button><button id="fullscreen" type="button">Fullscreen</button></div>
+<p class="caption"><span id="hint" role="status">Tap near an arm to grow branches on all six sides.</span></p>
+</section>
+<aside class="controls" aria-label="Crystal controls">
+<label class="field"><span class="label">Name</span><input id="seed" type="text" maxlength="80" placeholder="Type a name" autocomplete="off" value="First Snow"></label>
+<button id="catch" type="button">Catch a flake</button>
+<fieldset>
+<legend>Branch pattern</legend>
+<div class="patterns" id="patterns"></div>
+</fieldset>
+<div class="inline"><label for="tap-pattern">Tap pattern</label><select id="tap-pattern"><option value="base">Match crystal</option><option>Feather</option><option>Fork</option><option>Star</option><option>Lace</option></select></div>
+<div class="sliders">
+<label class="slider"><span>Cold</span><input type="range" id="cold" min="0" max="100" value="55"><output for="cold">55</output></label>
+<label class="slider"><span>Moisture</span><input type="range" id="moisture" min="0" max="100" value="63"><output for="moisture">63</output></label>
+<label class="slider"><span>Reach</span><input type="range" id="reach" min="0" max="100" value="56"><output for="reach">56</output></label>
+</div>
+<details>
+<summary>Background</summary>
+<div class="colors">
+<label class="inline">Style <select id="background"><option value="gradient">Gradient</option><option value="solid">Solid</option></select></label>
+<label class="inline">First color <input type="color" id="color-a" value="#142f4d"></label>
+<label class="inline" id="second-color">Second color <input type="color" id="color-b" value="#040916"></label>
+<label class="inline">Crystal color <input type="color" id="ice" value="#dcf6ff"></label>
+</div>
+</details>
+<div class="download">
+<button id="download" class="primary" type="button">Download PNG</button>
+<label class="check"><input type="checkbox" id="transparent"> Transparent background</label>
+<div id="status" role="status"></div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const canvas = byId('flake');
+const stage = byId('stage');
+const ctx = canvas.getContext('2d');
+const patterns = ['Feather', 'Fork', 'Star', 'Lace'];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+const radians = degrees => degrees * Math.PI / 180;
+const polar = (x, y, length, angle) => [x + Math.cos(angle) * length, y + Math.sin(angle) * length];
+const edits = [];
+let basePattern = 'Feather';
+let geometry, seedKey, width, height, pixelRatio, frame = 0;
+let growthStart = 0, pulse = null, keyboardCursor = false, keyboardRadius = .55;
+let previewMode = null;
+const hint = byId('hint');
+
+function hash(value) {
+  let state = 2166136261;
+  for (const char of value) state = Math.imul(state ^ char.codePointAt(0), 16777619);
+  return state >>> 0;
+}
+
+function randomSource(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ state >>> 15, state | 1);
+    mixed ^= mixed + Math.imul(mixed ^ mixed >>> 7, mixed | 61);
+    return ((mixed ^ mixed >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function branch(lines, x, y, angle, length, thickness, levels, twist, factor) {
+  const [endX, endY] = polar(x, y, length, angle);
+  lines.push([x, y, endX, endY, thickness]);
+  if (levels <= 0) return;
+  for (const direction of [-1, 1]) {
+    branch(lines, endX, endY, angle + twist * direction, length * factor,
+      thickness * .65, levels - 1, twist * .83, factor);
+  }
+}
+
+function patternAt(lines, pattern, x, span, angle, thickness, detail) {
+  for (const sign of [-1, 1]) {
+    const direction = angle * sign;
+    const [tipX, tipY] = polar(x, 0, span, direction);
+    if (pattern === 'Fork') {
+      branch(lines, x, 0, direction, span, thickness, detail > .5 ? 2 : 1, radians(35), .43);
+      continue;
+    }
+    lines.push([x, 0, tipX, tipY, thickness]);
+    if (pattern === 'Star') {
+      const shoulderX = x + (tipX - x) * .62;
+      const shoulderY = tipY * .62;
+      lines.push([shoulderX, shoulderY, tipX + span * .21, tipY * .64, thickness * .62]);
+      continue;
+    }
+    const count = pattern === 'Lace' ? 3 + Math.round(detail * 2) : 2 + Math.round(detail);
+    for (let index = 1; index <= count; index++) {
+      const fraction = index / (count + 1);
+      const jointX = x + (tipX - x) * fraction;
+      const jointY = tipY * fraction;
+      const sprig = span * (.36 - fraction * .19);
+      if (pattern === 'Lace') {
+        for (const turn of [-1, 1]) {
+          branch(lines, jointX, jointY, direction + turn * radians(53), sprig,
+            thickness * .58, detail > .45 ? 1 : 0, radians(35), .47);
+        }
+      } else {
+        branch(lines, jointX, jointY, direction - sign * radians(38), sprig,
+          thickness * .52, 0, 0, 0);
+      }
+    }
+  }
+}
+
+function buildCrystal(seed, pattern, cold, moisture, reach, additions = []) {
+  const random = randomSource(hash(seed));
+  const length = .94 + random() * .06;
+  const broad = 1 - cold;
+  const thickness = .006 + broad * .014;
+  const angle = radians(41 + broad * 18 + random() * 8);
+  const edge = .09 + random() * .055;
+  const lines = [[0, 0, length, 0, thickness]];
+  for (const sign of [-1, 1]) {
+    const [coreX, coreY] = polar(0, 0, edge, sign * Math.PI / 6);
+    lines.push([coreX, coreY, coreX, -coreY, thickness * .62]);
+    lines.push([coreX * 1.53, coreY * 1.53, coreX * 1.53, -coreY * 1.53, thickness * .29]);
+  }
+  const count = 2 + Math.round(moisture * (pattern === 'Star' ? 5 : 7));
+  for (let index = 0; index < count; index++) {
+    const fraction = index / (count - 1);
+    const position = pattern === 'Star' ? .19 + fraction * fraction * .58
+      : pattern === 'Fork' ? .34 + fraction * .55 : .21 + fraction * .64;
+    const root = (position + (random() - .5) * .035) * length;
+    const reachFactor = pattern === 'Star' ? 1.24 - fraction * .7 : 1.05 - fraction * .48;
+    const span = (.19 + reach * .33) * (position * .77 + .45) * reachFactor * (.87 + random() * .25);
+    patternAt(lines, pattern, root, span, angle, thickness * (.64 - fraction * .29), moisture);
+  }
+  if (broad > .44) {
+    const shoulder = length - (.1 + broad * .09);
+    const halfWidth = broad * .085;
+    for (const sign of [-1, 1]) {
+      lines.push([shoulder - halfWidth, 0, shoulder, sign * halfWidth, thickness * .43]);
+      lines.push([shoulder, sign * halfWidth, length, 0, thickness * .43]);
+    }
+  }
+  for (const edit of additions) {
+    const span = (.13 + edit.reach * .28) * (.51 + edit.radius * .64);
+    patternAt(lines, edit.pattern, edit.radius * length, span,
+      radians(47 + (1 - edit.cold) * 14), thickness * .67, edit.moisture);
+  }
+  const extent = Math.max(...lines.map(([x1, y1, x2, y2]) =>
+    Math.max(Math.hypot(x1, y1), Math.hypot(x2, y2))));
+  return { lines, length, extent };
+}
+
+function drawCrystal(context, crystal, x, y, radius, color, progress = Infinity, glow = true) {
+  context.save();
+  context.translate(x, y);
+  context.scale(radius, radius);
+  context.lineCap = 'round';
+  context.strokeStyle = color;
+  for (let arm = 0; arm < 6; arm++) {
+    context.save();
+    context.rotate(arm * Math.PI / 3 - Math.PI / 2);
+    for (const [x1, y1, x2, y2, thickness] of crystal.lines) {
+      const start = Math.hypot(x1, y1);
+      const end = Math.hypot(x2, y2);
+      if (progress < start) continue;
+      const part = end > start ? Math.min(1, (progress - start) / (end - start)) : 1;
+      const endX = x1 + (x2 - x1) * part;
+      const endY = y1 + (y2 - y1) * part;
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(endX, endY);
+      if (glow) {
+        context.globalAlpha = .12;
+        context.lineWidth = thickness * 3.3;
+        context.stroke();
+      }
+      context.globalAlpha = .96;
+      context.lineWidth = thickness;
+      context.stroke();
+    }
+    context.restore();
+  }
+  context.restore();
+}
+
+function artRadius(w, h) {
+  return Math.min(w * .425, (h - 74) * .46) / Math.max(1, geometry.extent);
+}
+
+function renderArtwork(context, w, h, progress, transparent) {
+  const radius = artRadius(w, h);
+  context.clearRect(0, 0, w, h);
+  if (!transparent) {
+    const first = byId('color-a').value;
+    const second = byId('color-b').value;
+    context.fillStyle = first;
+    if (byId('background').value === 'gradient') {
+      const gradient = context.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) * .52);
+      gradient.addColorStop(0, first);
+      gradient.addColorStop(1, second);
+      context.fillStyle = gradient;
+    }
+    context.fillRect(0, 0, w, h);
+    const random = randomSource(12327);
+    context.fillStyle = byId('ice').value;
+    for (let i = 0; i < 135; i++) {
+      const x = random() * w;
+      const y = random() * h;
+      const size = (.55 + random() * .95) * Math.min(w, h) / 650;
+      context.globalAlpha = .10 + random() * .26;
+      context.beginPath();
+      context.arc(x, y, size, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+  }
+  drawCrystal(context, geometry, w / 2, h / 2, radius, byId('ice').value, progress);
+}
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  width = rect.width;
+  height = rect.height;
+  pixelRatio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  paint();
+}
+
+function queuePaint() {
+  if (!frame) frame = requestAnimationFrame(paint);
+}
+
+function paint(now = performance.now()) {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  if (!geometry || !width || !height) return;
+  const motion = !reducedMotion.matches;
+  const age = growthStart ? (now - growthStart) / 1050 : 1;
+  const progress = motion && age < 1 ? geometry.extent * (1 - (1 - clamp(age, 0, 1)) ** 2) : Infinity;
+  renderArtwork(ctx, width, height, progress, false);
+  const ringAge = pulse ? (now - pulse.start) / 440 : 1;
+  const activePulse = motion && ringAge < 1;
+  if (activePulse || keyboardCursor) {
+    const position = activePulse ? pulse.radius : keyboardRadius;
+    const radius = artRadius(width, height) * geometry.length * position;
+    ctx.save();
+    ctx.globalAlpha = activePulse ? .7 * (1 - Math.max(0, ringAge)) : .65;
+    ctx.strokeStyle = byId('ice').value;
+    ctx.setLineDash(keyboardCursor && !activePulse ? [4, 6] : []);
+    ctx.beginPath();
+    ctx.arc(width / 2, height / 2, radius + (activePulse ? ringAge * 14 : 0), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (motion && (age < 1 || activePulse)) queuePaint();
+}
+
+function settings() {
+  return ['cold', 'moisture', 'reach'].map(id => Number(byId(id).value) / 100);
+}
+
+function rebuild({ animate = false } = {}) {
+  const key = byId('seed').value.trim().normalize('NFC').toLowerCase() || 'first snow';
+  if (key !== seedKey) {
+    edits.length = 0;
+    pulse = null;
+    seedKey = key;
+  }
+  geometry = buildCrystal(key, basePattern, ...settings(), edits);
+  byId('undo').disabled = !edits.length;
+  growthStart = animate ? performance.now() : 0;
+  queuePaint();
+}
+
+function addBranch(radius) {
+  const [cold, moisture, reach] = settings();
+  const selected = byId('tap-pattern').value;
+  const pattern = selected === 'base' ? basePattern : selected;
+  if (edits.length >= 40) {
+    hint.textContent = '40 edits added. Undo a branch to make room.';
+    return;
+  }
+  edits.push({ radius, pattern, cold, moisture, reach });
+  pulse = { start: performance.now(), radius };
+  hint.textContent = pattern + ' branches added · ' + edits.length + (edits.length === 1 ? ' edit' : ' edits');
+  rebuild();
+}
+
+for (const pattern of patterns) {
+  const label = document.createElement('label');
+  label.className = 'choice';
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'pattern';
+  radio.value = pattern;
+  radio.checked = pattern === basePattern;
+  const thumbnail = document.createElement('canvas');
+  thumbnail.width = thumbnail.height = 68;
+  thumbnail.setAttribute('aria-hidden', 'true');
+  drawCrystal(thumbnail.getContext('2d'), buildCrystal('preview', pattern, .51, .58, .61),
+    34, 34, 29, '#c0ecff', 1.5, false);
+  label.append(radio, thumbnail, pattern);
+  byId('patterns').append(label);
+  radio.addEventListener('change', () => {
+    basePattern = pattern;
+    rebuild({ animate: true });
+  });
+}
+
+byId('seed').addEventListener('input', () => {
+  hint.textContent = 'Tap near an arm to grow branches on all six sides.';
+  rebuild({ animate: true });
+});
+byId('catch').addEventListener('click', () => {
+  const prefix = ['Aurora', 'Midnight', 'Silver', 'Polar', 'Moonlit', 'Winter'];
+  const suffix = ['Fern', 'Halo', 'Drift', 'Bloom', 'Star', 'Frost'];
+  const bits = crypto.getRandomValues(new Uint32Array(3));
+  byId('seed').value = prefix[bits[0] % prefix.length] + ' ' + suffix[bits[1] % suffix.length] + ' ' + (bits[2] % 10000);
+  byId('seed').dispatchEvent(new Event('input'));
+});
+for (const id of ['cold', 'moisture', 'reach']) {
+  byId(id).addEventListener('input', event => {
+    document.querySelector('output[for="' + id + '"]').value = event.target.value;
+    rebuild();
+  });
+}
+for (const id of ['background', 'color-a', 'color-b', 'ice']) {
+  byId(id).addEventListener('input', () => {
+    const solid = byId('background').value === 'solid';
+    byId('color-b').disabled = solid;
+    byId('second-color').style.opacity = solid ? '.45' : '1';
+    queuePaint();
+  });
+}
+
+canvas.addEventListener('click', event => {
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left - width / 2;
+  const y = event.clientY - rect.top - height / 2;
+  const radius = Math.hypot(x, y) / (artRadius(width, height) * geometry.length);
+  if (radius <= 1.15) addBranch(clamp(radius, .12, .97));
+});
+canvas.addEventListener('blur', () => {
+  keyboardCursor = false;
+  queuePaint();
+});
+canvas.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    keyboardCursor = true;
+    keyboardRadius = clamp(keyboardRadius + (event.key === 'ArrowLeft' ? -.05 : .05), .12, .97);
+    queuePaint();
+  }
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    keyboardCursor = true;
+    addBranch(keyboardRadius);
+  }
+});
+byId('undo').addEventListener('click', () => {
+  edits.pop();
+  pulse = null;
+  hint.textContent = 'Branch edit undone · ' + edits.length + ' left';
+  rebuild();
+});
+
+function updateFullscreenButton() {
+  byId('fullscreen').textContent = document.fullscreenElement === stage || previewMode === 'expanded'
+    ? 'Exit fullscreen' : 'Fullscreen';
+}
+function setExpanded(expanded) {
+  previewMode = expanded ? 'expanded' : null;
+  stage.classList.toggle('expanded', expanded);
+  stage.closest('main').querySelector('header').inert = expanded;
+  document.querySelector('.controls').inert = expanded;
+  updateFullscreenButton();
+}
+byId('fullscreen').addEventListener('click', async () => {
+  if (document.fullscreenElement === stage) {
+    await document.exitFullscreen();
+    return;
+  }
+  if (previewMode === 'expanded') {
+    setExpanded(false);
+    return;
+  }
+  try {
+    await stage.requestFullscreen();
+  } catch {
+    setExpanded(true);
+  }
+});
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && previewMode === 'expanded') setExpanded(false);
+});
+
+byId('download').addEventListener('click', () => {
+  const status = byId('status');
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = exportCanvas.height = 2048;
+  renderArtwork(exportCanvas.getContext('2d'), 2048, 2048, Infinity, byId('transparent').checked);
+  const name = byId('seed').value.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  exportCanvas.toBlob(blob => {
+    if (!blob) {
+      status.textContent = 'PNG export failed. Try again.';
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = (name || 'snowflake') + '.png';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    status.textContent = '2048 × 2048 PNG ready.';
+  }, 'image/png');
+});
+
+rebuild({ animate: true });
+new ResizeObserver(resize).observe(canvas);
+</script>
+</body>
+</html>
