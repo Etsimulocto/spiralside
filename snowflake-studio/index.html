@@ -3,82 +3,282 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a1420">
+<meta name="theme-color" content="#101014">
 <title>Cold's Snowflake Studio · SpiralSide</title>
 <meta name="description" content="Grow and sculpt six-sided snowflakes with Cold and Snowbit.">
 <meta property="og:title" content="Cold's Snowflake Studio">
 <meta property="og:description" content="Grow and sculpt six-sided snowflakes with Cold and Snowbit.">
 <meta property="og:image" content="https://www.spiralside.com/snowflake-studio/cover.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&amp;family=Barlow+Condensed:wght@700;800&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--page:#0a1420;--panel:#101e2c;--border:#283b4d;--quiet:#a7bcce;--ink:#eff9ff;--ice:#bcebff}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+:root{
+  color-scheme:dark;
+  --void:#101014;
+  --panel:#121626;
+  --cold:#4da3ff;
+  --ice:#a4d7ff;
+  --white:#f3f7ff;
+  --quiet:#acbad9;
+  --violet:#a694ff;
+  --line:#394769;
+  --field:#10192c;
+  --display:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+body{
+  margin:0;
+  color:var(--white);
+  background:radial-gradient(ellipse at 88% 8%,#252044 0,transparent 52%),var(--void);
+  font:500 15px/1.35 Barlow,"Segoe UI",sans-serif;
+}
 button,input,select{font:inherit}
-button,select,input[type=text]{border:1px solid var(--border);border-radius:8px;background:#0b1927;color:var(--ink);padding:.55rem .72rem}
-button,select,input[type=color],input[type=range]{cursor:pointer}
-button:hover,select:hover{border-color:#78bdd7}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid #9be1ff;outline-offset:3px}
-main{max-width:1360px;margin:auto;padding:clamp(14px,3vw,36px)}
-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,320px);align-items:center;gap:16px;margin:0 0 14px;padding-left:clamp(12px,2.1vw,28px);overflow:hidden;border:1px solid var(--border);border-radius:16px;background:linear-gradient(110deg,#14293c,#0b1828)}
-.cover{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 54%}
-.brand{display:grid;justify-items:start;gap:8px;padding-block:12px}
-header a{color:var(--quiet);text-decoration:none;font-size:13px}
-header a:hover{color:white}
-h1{font:normal clamp(25px,4.8vw,61px)/1 Georgia,serif;letter-spacing:-.055em;margin:0}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(278px,310px);gap:14px;align-items:start}
-.stage{position:relative;isolation:isolate;min-width:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#081625}
-#flake{width:100%;height:clamp(520px,68svh,820px);display:block;cursor:crosshair;touch-action:manipulation}
-.stage-tools{position:absolute;right:14px;top:14px;display:flex;gap:6px}
-.stage-tools button{background:#0a1827ed}
-.caption{position:absolute;bottom:13px;left:14px;right:14px;margin:0;pointer-events:none;text-align:center}
-.caption span{display:inline-block;background:#0a1827ed;color:#e4f4fe;border-radius:30px;padding:6px 13px;font-size:12px}
-.stage:fullscreen,.stage.expanded{border:0;border-radius:0;background:#081625}
+button,input[type=range],input[type=color],select,summary{cursor:pointer}
+button,input[type=text],select{
+  min-height:37px;
+  padding:.48rem .72rem;
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:var(--field);
+  color:var(--white);
+}
+button{font-weight:700;letter-spacing:.022em}
+button:hover:not(:disabled),select:hover{border-color:var(--ice);background:#1c2e49}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+main{
+  --gutter:clamp(10px,1.25vw,24px);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  height:100vh;
+  height:100dvh;
+  padding:var(--gutter);
+  gap:var(--gutter);
+}
+header{
+  position:relative;
+  display:grid;
+  align-items:center;
+  min-height:clamp(104px,17vh,166px);
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid #526492;
+  border-bottom:3px solid var(--cold);
+  background:linear-gradient(112deg,#101321 8%,#17284a 70%,#221d42);
+}
+header::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:radial-gradient(circle,#a4d7ff34 1px,transparent 1px) 0 0 / 6px 6px;
+  mask-image:linear-gradient(100deg,#000,transparent 63%);
+}
+.brand{padding:13px clamp(14px,3vw,52px);width:fit-content}
+.brand a{
+  display:inline-block;
+  color:var(--ice);
+  font:500 .74rem/1.2 var(--mono);
+  letter-spacing:.16em;
+  text-decoration:none;
+  text-transform:uppercase;
+}
+.brand a:hover{color:var(--white)}
+h1{
+  margin:.14em 0 0;
+  color:var(--white);
+  font:800 clamp(36px,5.2vw,88px)/.87 var(--display);
+  letter-spacing:.015em;
+  text-transform:uppercase;
+  text-shadow:2px 2px #101627;
+}
+h1 span{display:inline-block;color:var(--ice)}
+.cover-art{
+  position:absolute;
+  z-index:-1;
+  inset:0 0 0 auto;
+  width:44%;
+  clip-path:polygon(19% 0,100% 0,100% 100%,0 100%);
+}
+.cover-art::before{
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:0;
+  background:linear-gradient(var(--violet),var(--cold));
+  opacity:.85;
+  clip-path:polygon(19% 0,19.35% 0,.35% 100%,0 100%);
+}
+.cover-art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,#131b32 1%,#131b3266 21%,transparent 50%);
+}
+.cover{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(290px,25vw,380px);
+  align-items:stretch;
+  gap:var(--gutter);
+  min-height:0;
+}
+.stage{
+  position:relative;
+  isolation:isolate;
+  min-width:0;
+  min-height:0;
+  border:1px solid #425681;
+  overflow:hidden;
+  background:#07091a;
+}
+.stage::after{
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  z-index:1;
+  box-shadow:inset 0 0 0 4px #0b1328,inset 0 0 0 5px #7fbbff3d;
+}
+.stage::before{
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:5px;
+  z-index:2;
+  border:2px solid var(--ice);
+  opacity:.7;
+  clip-path:polygon(0 0,36px 0,0 36px,0 100%,36px 100%,0 calc(100% - 36px),100% 100%,calc(100% - 36px) 100%,100% calc(100% - 36px),100% 0,calc(100% - 36px) 0,100% 36px);
+}
+#flake{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+#flake:focus-visible{outline-offset:-9px}
+.stage-tools,.caption{position:absolute;z-index:3}
+.stage-tools{right:16px;top:15px;display:flex;gap:6px}
+.stage-tools button,.caption span{background:#101a30ed}
+.caption{bottom:14px;left:14px;right:14px;margin:0;pointer-events:none;text-align:center}
+.caption span{
+  display:inline-block;
+  border:1px solid #5978a180;
+  padding:5px 10px;
+  color:var(--quiet);
+  font-size:12px;
+}
+.stage:fullscreen,.stage.expanded{border:0;background:#07091a}
 .stage:fullscreen #flake,.stage.expanded #flake{height:100dvh}
 .stage.expanded{position:fixed;inset:0;z-index:10}
 body:has(.stage.expanded){overflow:hidden}
-.controls{padding:15px 16px;background:var(--panel);border:1px solid var(--border);border-radius:16px;display:grid;gap:12px}
-.field{display:grid;gap:6px;min-width:0}
-.field input[type=text]{min-width:0;width:100%}
+.controls{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+  overflow:auto;
+  scrollbar-color:#526695 #11192a;
+  scrollbar-width:thin;
+  padding:clamp(13px,1.2vw,21px);
+  border:1px solid #526492;
+  border-top:3px solid var(--cold);
+  background:linear-gradient(158deg,#232347 0%,var(--panel) 43%);
+  box-shadow:inset 0 0 0 4px #0d132430;
+}
+.controls>*{flex:none}
+.field{display:grid;gap:5px;min-width:0}
+.field input[type=text]{min-width:0;width:100%;font-size:16px}
 .inline{display:flex;align-items:center;justify-content:space-between;gap:8px}
 fieldset{margin:0;padding:0;border:0;min-width:0}
-legend,.label{font-weight:650}
-.patterns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
-.choice{position:relative;display:grid;justify-items:center;gap:3px;border:1px solid var(--border);border-radius:7px;background:#0b1927;padding:4px 0;font-size:11px;cursor:pointer}
-.choice:has(:checked){background:#173445;border-color:#83c9e2;color:var(--ice)}
-.choice:has(:focus-visible){outline:2px solid #9be1ff;outline-offset:2px}
+legend,.label,summary{
+  font:700 1.1rem/1 var(--display);
+  letter-spacing:.065em;
+  text-transform:uppercase;
+}
+.patterns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.choice{
+  position:relative;
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  padding:5px 2px;
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:var(--field);
+  color:var(--quiet);
+  font-weight:700;
+  font-size:12px;
+  cursor:pointer;
+}
+.choice:hover{border-color:var(--ice)}
+.choice:has(:checked){
+  border-color:var(--cold);
+  background:linear-gradient(150deg,#244365,#202447);
+  color:var(--white);
+  box-shadow:inset 0 -2px var(--ice),inset 1px 0 var(--violet);
+}
+.choice:has(:focus-visible){outline:2px solid var(--ice);outline-offset:2px}
 .choice input{opacity:0;position:absolute;width:1px;height:1px}
 .choice canvas{width:34px;height:34px}
-.sliders{display:grid;gap:7px}
-.slider{display:grid;grid-template-columns:90px minmax(0,1fr) 24px;align-items:center;gap:7px}
-input[type=range]{width:100%;margin:0;accent-color:#9ad7ee}
-output{color:var(--quiet);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
-details{border-top:1px solid var(--border);padding-top:9px}
-summary{cursor:pointer;font-weight:650}
-.colors{display:grid;gap:7px;margin-top:7px}
-input[type=color]{padding:2px;width:43px;height:30px;background:#0b1927;border:1px solid var(--border);border-radius:6px}
-.download{display:grid;gap:6px;border-top:1px solid var(--border);padding-top:10px}
-.primary{background:var(--ice);border-color:var(--ice);color:#0a1b29;font-weight:750}
-.primary:hover{background:#ddf5ff}
-.check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--quiet)}
-.check input{accent-color:#a6dbef}
-#status{color:var(--quiet);font-size:12px}
+.sliders{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.slider{display:grid;grid-template-columns:79px minmax(0,1fr) 32px;align-items:center;gap:9px;min-height:28px}
+input[type=range]{width:100%;margin:0;height:26px;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--cold) var(--fill,0%),#3d4d70 var(--fill,0%))}
+input[type=range]::-moz-range-track{height:3px;background:#3d4d70}
+input[type=range]::-moz-range-progress{height:3px;background:var(--cold)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;margin-top:-5px;background:var(--ice);border:1px solid var(--white);transform:rotate(45deg)}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:0;background:var(--ice);border:1px solid var(--white);transform:rotate(45deg)}
+output{color:var(--ice);font:500 12px/1.25 var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--line);padding-top:11px}
+summary{padding-block:5px}
+summary::marker{color:var(--cold)}
+.colors{display:grid;gap:6px;margin-top:7px}
+input[type=color]{padding:2px;width:42px;height:30px;background:var(--field);border:1px solid var(--line);border-radius:2px}
+.download{display:grid;gap:8px;margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+button.primary{
+  min-height:43px;
+  background:linear-gradient(110deg,#a4d7ff,#789bff);
+  border-color:#adcaff;
+  color:#0d172d;
+  font:800 1.15rem/1.1 var(--display);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
+.check{display:flex;align-items:center;gap:7px;color:var(--quiet);font-size:13px}
+.check input{accent-color:var(--ice)}
+#status{color:var(--ice);font-size:13px}
 #status:empty{display:none}
 @media(max-width:760px){
- header{grid-template-columns:minmax(0,1fr) minmax(112px,40%);gap:8px}
- .cover{height:108px}
- .workspace{grid-template-columns:minmax(0,1fr)}
- #flake{height:clamp(330px,53svh,565px)}
- .stage-tools{right:8px;top:8px}
- .stage-tools button{font-size:12px}
+  main{height:auto;min-height:100dvh;grid-template-rows:auto 1fr}
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  header{min-height:112px}
+  .brand{width:min(70%,420px)}
+  h1{font-size:clamp(32px,7vw,52px)}
+  .cover-art{width:58%}
+  .cover-art::after{background:linear-gradient(115deg,#131b32 3%,#131b32a6 33%,transparent 72%)}
+  .cover{object-position:67% 55%}
+  #flake{height:clamp(295px,54svh,560px)}
+  .stage-tools{right:12px;top:11px}
+  .controls{overflow:visible}
+  .slider{min-height:35px}
+}
+@media(max-height:840px) and (min-width:761px){
+  .controls{gap:9px;padding:12px}
+  .sliders{gap:2px}
+  .slider{min-height:25px}
+  .download{padding-top:8px}
+}
+@media(max-height:460px) and (min-width:761px){
+  main{--gutter:10px;min-height:330px}
+  header{min-height:78px}
+  .brand{padding-block:8px}
 }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div class="brand"><a href="https://www.spiralside.com/">SpiralSide ↗</a><h1>Cold's Snowflake Studio</h1></div>
-  <img class="cover" src="./cover.webp" width="320" height="150" alt="Cold holds a snow crystal while Snowbit bounds through the snow.">
+  <div class="brand"><a href="https://www.spiralside.com/">SpiralSide ↗</a><h1><span>Cold’s</span> Snowflake Studio</h1></div>
+  <div class="cover-art"><img class="cover" src="./cover.webp" width="320" height="150" alt="Cold holds a snow crystal while Snowbit bounds through the snow."></div>
 </header>
 <div class="workspace">
 <section class="stage" id="stage" aria-label="Snowflake canvas">
@@ -97,6 +297,7 @@ input[type=color]{padding:2px;width:43px;height:30px;background:#0b1927;border:1
 <div class="sliders">
 <label class="slider"><span>Cold</span><input type="range" id="cold" min="0" max="100" value="55"><output for="cold">55</output></label>
 <label class="slider"><span>Moisture</span><input type="range" id="moisture" min="0" max="100" value="63"><output for="moisture">63</output></label>
+<label class="slider" title="Width at each growth node. Higher moisture makes the base thicker."><span>Node width</span><input type="range" id="node-width" min="0" max="100" value="60"><output for="node-width">60</output></label>
 <label class="slider" title="How far the branches extend from each arm"><span>Reach</span><input type="range" id="reach" min="0" max="100" value="56"><output for="reach">56</output></label>
 <label class="slider" title="How far back from each tip the line starts thinning"><span>Fade distance</span><input type="range" id="fade" min="0" max="100" value="45"><output for="fade">45</output></label>
 </div>
@@ -104,9 +305,9 @@ input[type=color]{padding:2px;width:43px;height:30px;background:#0b1927;border:1
 <summary>Background</summary>
 <div class="colors">
 <label class="inline">Style <select id="background"><option value="gradient">Gradient</option><option value="solid">Solid</option></select></label>
-<label class="inline">First color <input type="color" id="color-a" value="#142f4d"></label>
-<label class="inline" id="second-color">Second color <input type="color" id="color-b" value="#040916"></label>
-<label class="inline">Crystal color <input type="color" id="ice" value="#dcf6ff"></label>
+<label class="inline">First color <input type="color" id="color-a" value="#192c57"></label>
+<label class="inline" id="second-color">Second color <input type="color" id="color-b" value="#080918"></label>
+<label class="inline">Crystal color <input type="color" id="ice" value="#e8f5ff"></label>
 </div>
 </details>
 <div class="download">
@@ -253,9 +454,12 @@ function buildCrystal(seed, pattern, cold, moisture, reach, additions = []) {
   return { lines, length, extent };
 }
 
-// Build a single filled silhouette. Overlapping branches share one opacity,
-// and terminal facets approach a point over the selected fade distance.
-function drawCrystal(context, crystal, x, y, radius, color, progress = Infinity, fade = .45) {
+// Fill one silhouette so overlapping branches share one opacity.
+function drawCrystal(context, crystal, x, y, radius, color, {
+  progress = Infinity, fade = .45, nodeWidth = .4, moisture = .58,
+} = {}) {
+  const rootWidth = nodeWidth * (1.1 + 1.4 * moisture);
+  const hairlineShoulder = .08;
   const armPath = new Path2D();
   for (const [x1, y1, x2, y2, thickness, tipRatio = 0] of crystal.lines) {
     const start = Math.hypot(x1, y1);
@@ -272,25 +476,25 @@ function drawCrystal(context, crystal, x, y, radius, color, progress = Infinity,
     const half = thickness / 2;
     const taperLength = Math.min(length, length * .04 + fade * (.10 + length * .84));
     const taperStart = 1 - taperLength / length;
-    const shoulder = Math.min(part, taperStart);
-    const taper = Math.max(0, (part - taperStart) / (1 - taperStart));
-    const tip = half * (tipRatio + (1 - tipRatio) * (1 - taper) ** 2);
-    const middle = (shoulder + part) / 2;
-    const middleWidth = half * (tipRatio + (1 - tipRatio) * (1 - taper / 2) ** 2);
-    const sx = x1 + dx * shoulder;
-    const sy = y1 + dy * shoulder;
-    const mx = x1 + dx * middle;
-    const my = y1 + dy * middle;
-    const ex = x1 + dx * part;
-    const ey = y1 + dy * part;
-    armPath.moveTo(x1 + nx * half, y1 + ny * half);
-    armPath.lineTo(sx + nx * half, sy + ny * half);
-    armPath.lineTo(mx + nx * middleWidth, my + ny * middleWidth);
-    armPath.lineTo(ex + nx * tip, ey + ny * tip);
-    armPath.lineTo(ex - nx * tip, ey - ny * tip);
-    armPath.lineTo(mx - nx * middleWidth, my - ny * middleWidth);
-    armPath.lineTo(sx - nx * half, sy - ny * half);
-    armPath.lineTo(x1 - nx * half, y1 - ny * half);
+    const profile = [0, hairlineShoulder, taperStart, (taperStart + part) / 2,
+      1 - hairlineShoulder, part].filter(position => position <= part).sort((a, b) => a - b);
+    const vertices = profile.map(position => {
+      const taper = Math.max(0, (position - taperStart) / (1 - taperStart));
+      const remaining = tipRatio + (1 - tipRatio) * (1 - taper) ** 2;
+      const hairline = Math.min(1, position / hairlineShoulder, (1 - position) / hairlineShoulder);
+      const base = Math.max(.34 * hairline * (1 - nodeWidth), rootWidth * (1 - .6 * position));
+      // The hexagonal rings keep their square ends.
+      const width = tipRatio === 1 ? half : half * base * remaining;
+      return [x1 + dx * position, y1 + dy * position, width];
+    });
+    const [rootX, rootY, rootHalf] = vertices[0];
+    armPath.moveTo(rootX + nx * rootHalf, rootY + ny * rootHalf);
+    for (const [px, py, width] of vertices.slice(1)) {
+      armPath.lineTo(px + nx * width, py + ny * width);
+    }
+    for (const [px, py, width] of vertices.reverse()) {
+      armPath.lineTo(px - nx * width, py - ny * width);
+    }
     armPath.closePath();
   }
   const flakePath = new Path2D();
@@ -339,7 +543,12 @@ function renderArtwork(context, w, h, progress, transparent) {
     }
     context.globalAlpha = 1;
   }
-  drawCrystal(context, geometry, w / 2, h / 2, radius, byId('ice').value, progress, Number(byId('fade').value) / 100);
+  drawCrystal(context, geometry, w / 2, h / 2, radius, byId('ice').value, {
+    progress,
+    fade: Number(byId('fade').value) / 100,
+    nodeWidth: Number(byId('node-width').value) / 100,
+    moisture: Number(byId('moisture').value) / 100,
+  });
 }
 
 function resize() {
@@ -424,8 +633,8 @@ for (const pattern of patterns) {
   const thumbnail = document.createElement('canvas');
   thumbnail.width = thumbnail.height = 68;
   thumbnail.setAttribute('aria-hidden', 'true');
-  drawCrystal(thumbnail.getContext('2d'), buildCrystal('preview', pattern, .51, .58, .61),
-    34, 34, 29, '#c0ecff');
+  drawCrystal(thumbnail.getContext('2d'), buildCrystal('preview', pattern, .32, .58, .61),
+    34, 34, 29, '#c0ecff', { nodeWidth: .85 });
   label.append(radio, thumbnail, pattern);
   byId('patterns').append(label);
   radio.addEventListener('change', () => {
@@ -445,16 +654,17 @@ byId('catch').addEventListener('click', () => {
   byId('seed').value = prefix[bits[0] % prefix.length] + ' ' + suffix[bits[1] % suffix.length] + ' ' + (bits[2] % 10000);
   byId('seed').dispatchEvent(new Event('input'));
 });
-for (const id of ['cold', 'moisture', 'reach']) {
-  byId(id).addEventListener('input', event => {
-    document.querySelector('output[for="' + id + '"]').value = event.target.value;
-    rebuild();
+for (const id of ['cold', 'moisture', 'reach', 'fade', 'node-width']) {
+  const input = byId(id);
+  const output = document.querySelector('output[for="' + id + '"]');
+  input.style.setProperty('--fill', input.value + '%');
+  input.addEventListener('input', () => {
+    output.value = input.value;
+    input.style.setProperty('--fill', input.value + '%');
+    if (id === 'fade' || id === 'node-width') queuePaint();
+    else rebuild();
   });
 }
-byId('fade').addEventListener('input', event => {
-  document.querySelector('output[for="fade"]').value = event.target.value;
-  queuePaint();
-});
 for (const id of ['background', 'color-a', 'color-b', 'ice']) {
   byId(id).addEventListener('input', () => {
     const solid = byId('background').value === 'solid';
