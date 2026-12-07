@@ -186,6 +186,7 @@ body:has(.stage.expanded){overflow:hidden}
 .controls>*{flex:none}
 .field{display:grid;gap:5px;min-width:0}
 .field input[type=text]{min-width:0;width:100%;font-size:16px}
+.flake-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .inline{display:flex;align-items:center;justify-content:space-between;gap:8px}
 fieldset{margin:0;padding:0;border:0;min-width:0}
 legend,.label,summary{
@@ -288,7 +289,10 @@ button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
 </section>
 <aside class="controls" aria-label="Crystal controls">
 <label class="field"><span class="label">Name</span><input id="seed" type="text" maxlength="80" placeholder="Type a name" autocomplete="off" value="First Snow"></label>
+<div class="flake-actions">
 <button id="catch" type="button">Catch a flake</button>
+<button id="randomize" type="button">Randomize</button>
+</div>
 <fieldset>
 <legend>Branch pattern</legend>
 <div class="patterns" id="patterns"></div>
@@ -712,17 +716,45 @@ byId('catch').addEventListener('click', () => {
   byId('seed').value = prefix[bits[0] % prefix.length] + ' ' + suffix[bits[1] % suffix.length] + ' ' + (bits[2] % 10000);
   byId('seed').dispatchEvent(new Event('input'));
 });
-for (const id of ['cold', 'moisture', 'reach', 'node-1-spacing', 'node-2-spacing', 'fade', 'node-width']) {
-  const input = byId(id);
-  const output = document.querySelector('output[for="' + id + '"]');
+const randomizeRanges = {
+  cold: [8, 96],
+  moisture: [18, 90],
+  reach: [15, 96],
+  'node-1-spacing': [12, 93],
+  'node-2-spacing': [12, 93],
+  fade: [15, 90],
+  'node-width': [18, 91],
+};
+
+function syncSlider(input) {
+  document.querySelector('output[for="' + input.id + '"]').value = input.value;
   input.style.setProperty('--fill', input.value + '%');
+}
+
+for (const id of Object.keys(randomizeRanges)) {
+  const input = byId(id);
+  syncSlider(input);
   input.addEventListener('input', () => {
-    output.value = input.value;
-    input.style.setProperty('--fill', input.value + '%');
+    syncSlider(input);
     if (id === 'fade' || id === 'node-width') queuePaint();
     else rebuild();
   });
 }
+
+byId('randomize').addEventListener('click', () => {
+  const ranges = Object.entries(randomizeRanges);
+  const rolls = crypto.getRandomValues(new Uint32Array(ranges.length + 1));
+  const alternatives = patterns.filter(pattern => pattern !== basePattern);
+  basePattern = alternatives[rolls[0] % alternatives.length];
+  document.querySelector('input[name="pattern"][value="' + basePattern + '"]').checked = true;
+  for (const [index, [id, [min, max]]] of ranges.entries()) {
+    const slider = byId(id);
+    slider.value = min + Math.floor(rolls[index + 1] / 2 ** 32 * (max - min + 1));
+    syncSlider(slider);
+  }
+  hint.textContent = 'Shape randomized. Tap near an arm to grow branches.';
+  rebuild({ animate: true });
+});
 for (const id of ['background', 'color-a', 'color-b', 'ice']) {
   byId(id).addEventListener('input', () => {
     const solid = byId('background').value === 'solid';
