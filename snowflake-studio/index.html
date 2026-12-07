@@ -307,6 +307,7 @@ button.primary:hover:not(:disabled){background:var(--white);color:#0d172d}
 <label class="slider" title="How far the branches extend from each arm"><span>Reach</span><input type="range" id="reach" min="0" max="100" value="56"><output for="reach">56</output></label>
 <label class="slider" title="How far back from each tip the line starts thinning"><span>Fade distance</span><input type="range" id="fade" min="0" max="100" value="45"><output for="fade">45</output></label>
 </div>
+<div class="inline"><label for="lighting">Lighting</label><select id="lighting"><option value="aurora">Aurora</option><option value="moonlight">Moonlight</option><option value="off">Off</option></select></div>
 <details>
 <summary>Background</summary>
 <div class="colors">
@@ -343,7 +344,8 @@ const radians = degrees => degrees * Math.PI / 180;
 const polar = (x, y, length, angle) => [x + Math.cos(angle) * length, y + Math.sin(angle) * length];
 const edits = [];
 let basePattern = 'Feather';
-let geometry, seedKey, width, height, pixelRatio, frame = 0;
+let geometry, seedKey, width, height, pixelRatio, frame = 0, lightTimer = 0;
+let outlineCache;
 let growthStart = 0, pulse = null, keyboardCursor = false, keyboardRadius = .55;
 let previewMode = null;
 const hint = byId('hint');
@@ -513,9 +515,11 @@ function addHexBand(path, radius, width) {
 }
 
 // Fill one silhouette so overlapping branches share one opacity.
-function drawCrystal(context, crystal, x, y, radius, color, {
-  progress = Infinity, fade = .45, nodeWidth = .4, moisture = .58,
-} = {}) {
+function crystalOutline(crystal, progress, fade, nodeWidth, moisture) {
+  if (progress === Infinity && outlineCache?.crystal === crystal &&
+      outlineCache.fade === fade && outlineCache.nodeWidth === nodeWidth && outlineCache.moisture === moisture) {
+    return outlineCache.path;
+  }
   const hairlineShoulder = .08;
   const armPath = new Path2D();
   for (const [x1, y1, x2, y2, thickness, tipRatio, spacing] of crystal.lines) {
@@ -567,20 +571,93 @@ function drawCrystal(context, crystal, x, y, radius, color, {
     const width = Math.max(.34 * ring.thickness, nodeThickness(ring.thickness, ringSpacing, nodeWidth, moisture));
     addHexBand(flakePath, ring.radius, width);
   }
+  if (progress === Infinity) outlineCache = { crystal, fade, nodeWidth, moisture, path: flakePath };
+  return flakePath;
+}
+
+function drawCrystal(context, crystal, x, y, radius, color, {
+  progress = Infinity, fade = .45, nodeWidth = .4, moisture = .58, lighting = 'off', flash = null,
+} = {}) {
+  const path = crystalOutline(crystal, progress, fade, nodeWidth, moisture);
+  const glowScale = Math.abs(context.getTransform().a);
   context.save();
   context.translate(x, y);
   context.scale(radius, radius);
   context.fillStyle = color;
-  context.fill(flakePath);
+  if (lighting !== 'off') {
+    context.shadowBlur = clamp(radius * .053, 5, 42) * glowScale;
+    context.shadowColor = color + 'be';
+  }
+  context.fill(path);
+  context.shadowBlur = 0;
+  context.shadowColor = 'transparent';
+  if (lighting !== 'off') {
+    const sheen = context.createLinearGradient(-.65, -.8, .8, .7);
+    sheen.addColorStop(0, '#ffffffcc');
+    sheen.addColorStop(.48, '#ffffff00');
+    sheen.addColorStop(1, lighting === 'aurora' ? '#aad7ffb8' : '#cfddff80');
+    context.fillStyle = sheen;
+    context.fill(path);
+  }
+  if (flash) {
+    const gleam = context.createRadialGradient(0, 0, Math.max(0, flash.radius - .15), 0, 0, flash.radius + .09);
+    gleam.addColorStop(0, '#47bbff00');
+    gleam.addColorStop(.54, '#e8fdff');
+    gleam.addColorStop(1, '#47bbff00');
+    context.globalAlpha = flash.strength;
+    context.fillStyle = gleam;
+    context.fill(path);
+    context.strokeStyle = gleam;
+    context.lineWidth = .006;
+    context.lineJoin = 'round';
+    context.stroke(path);
+  }
   context.restore();
+}
+
+function drawBacklight(context, w, h, lighting, phase) {
+  if (lighting === 'moonlight') {
+    const x = w * .28;
+    const y = h * .23;
+    const light = context.createRadialGradient(x, y, 0, x, y, Math.min(w, h) * .7);
+    light.addColorStop(0, '#b6ddff65');
+    light.addColorStop(.35, '#78a5ff32');
+    light.addColorStop(1, '#78a5ff00');
+    context.fillStyle = light;
+    context.fillRect(0, 0, w, h);
+  } else if (lighting === 'aurora') {
+    const drift = Math.sin(phase * .6) * w * .09;
+    const sway = Math.cos(phase * .75) * h * .065;
+    const ribbons = [
+      { lift: .19, color: '#7d8dff62', glow: '#bf82ff28' },
+      { lift: .33, color: '#47ead878', glow: '#388dff3d' },
+    ];
+    for (const { lift, color, glow } of ribbons) {
+      const y = h * lift + sway;
+      const band = context.createLinearGradient(0, y - h * .16, 0, y + h * .28);
+      band.addColorStop(0, '#00000000');
+      band.addColorStop(.38, glow);
+      band.addColorStop(.62, color);
+      band.addColorStop(1, '#00000000');
+      context.fillStyle = band;
+      context.beginPath();
+      context.moveTo(-w * .08, y + h * .19);
+      context.bezierCurveTo(w * .22 + drift, y - h * .22, w * .56 + drift, y + h * .18, w * 1.08, y - h * .13);
+      context.lineTo(w * 1.08, y + h * .05);
+      context.bezierCurveTo(w * .59 + drift, y + h * .31, w * .25 + drift, y - h * .01, -w * .08, y + h * .35);
+      context.closePath();
+      context.fill();
+    }
+  }
 }
 
 function artRadius(w, h) {
   return Math.min(w * .425, (h - 74) * .46) / Math.max(1, geometry.extent);
 }
 
-function renderArtwork(context, w, h, progress, transparent) {
+function renderArtwork(context, w, h, progress, transparent, { phase = 0, flash = null } = {}) {
   const radius = artRadius(w, h);
+  const lighting = byId('lighting').value;
   context.clearRect(0, 0, w, h);
   if (!transparent) {
     const first = byId('color-a').value;
@@ -593,6 +670,7 @@ function renderArtwork(context, w, h, progress, transparent) {
       context.fillStyle = gradient;
     }
     context.fillRect(0, 0, w, h);
+    drawBacklight(context, w, h, lighting, phase);
     const random = randomSource(12327);
     context.fillStyle = byId('ice').value;
     for (let i = 0; i < 135; i++) {
@@ -611,6 +689,8 @@ function renderArtwork(context, w, h, progress, transparent) {
     fade: Number(byId('fade').value) / 100,
     nodeWidth: Number(byId('node-width').value) / 100,
     moisture: Number(byId('moisture').value) / 100,
+    lighting,
+    flash,
   });
 }
 
@@ -626,32 +706,45 @@ function resize() {
 }
 
 function queuePaint() {
+  clearTimeout(lightTimer);
   if (!frame) frame = requestAnimationFrame(paint);
 }
 
 function paint(now = performance.now()) {
+  clearTimeout(lightTimer);
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
   if (!geometry || !width || !height) return;
   const motion = !reducedMotion.matches;
   const age = growthStart ? (now - growthStart) / 1050 : 1;
   const progress = motion && age < 1 ? geometry.extent * (1 - (1 - clamp(age, 0, 1)) ** 2) : Infinity;
-  renderArtwork(ctx, width, height, progress, false);
-  const ringAge = pulse ? (now - pulse.start) / 440 : 1;
+  const lighting = byId('lighting').value;
+  const ringAge = pulse ? clamp((now - pulse.start) / 740, 0, 1) : 1;
   const activePulse = motion && ringAge < 1;
-  if (activePulse || keyboardCursor) {
-    const position = activePulse ? pulse.radius : keyboardRadius;
+  const showRing = activePulse && lighting === 'off';
+  let flash = null;
+  if (activePulse && lighting !== 'off') {
+    const start = pulse.radius * geometry.length;
+    flash = {
+      radius: start + (geometry.extent - start) * (1 - (1 - ringAge) ** 2),
+      strength: 1 - ringAge ** 1.5,
+    };
+  }
+  renderArtwork(ctx, width, height, progress, false, { phase: motion ? now / 1800 : 0, flash });
+  if (showRing || keyboardCursor) {
+    const position = showRing ? pulse.radius : keyboardRadius;
     const radius = artRadius(width, height) * geometry.length * position;
     ctx.save();
-    ctx.globalAlpha = activePulse ? .7 * (1 - Math.max(0, ringAge)) : .65;
+    ctx.globalAlpha = showRing ? .7 * (1 - ringAge) : .65;
     ctx.strokeStyle = byId('ice').value;
-    ctx.setLineDash(keyboardCursor && !activePulse ? [4, 6] : []);
+    ctx.setLineDash(showRing ? [] : [4, 6]);
     ctx.beginPath();
-    ctx.arc(width / 2, height / 2, radius + (activePulse ? ringAge * 14 : 0), 0, Math.PI * 2);
+    ctx.arc(width / 2, height / 2, radius + (showRing ? ringAge * 14 : 0), 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
   if (motion && (age < 1 || activePulse)) queuePaint();
+  else if (motion && lighting === 'aurora' && !document.hidden) lightTimer = setTimeout(queuePaint, 48);
 }
 
 function settings() {
@@ -716,6 +809,15 @@ byId('catch').addEventListener('click', () => {
   byId('seed').value = prefix[bits[0] % prefix.length] + ' ' + suffix[bits[1] % suffix.length] + ' ' + (bits[2] % 10000);
   byId('seed').dispatchEvent(new Event('input'));
 });
+const palettes = [
+  ['#192c57', '#080918', '#e8f5ff'],
+  ['#261b4a', '#0b091f', '#e8dbff'],
+  ['#114245', '#06171f', '#c1fff2'],
+  ['#3b2345', '#10091d', '#ffe1f5'],
+  ['#163958', '#09121d', '#bde7ff'],
+  ['#283854', '#10111b', '#f7edda'],
+];
+const colorFields = ['color-a', 'color-b', 'ice'];
 const randomizeRanges = {
   cold: [8, 96],
   moisture: [18, 90],
@@ -743,7 +845,7 @@ for (const id of Object.keys(randomizeRanges)) {
 
 byId('randomize').addEventListener('click', () => {
   const ranges = Object.entries(randomizeRanges);
-  const rolls = crypto.getRandomValues(new Uint32Array(ranges.length + 1));
+  const rolls = crypto.getRandomValues(new Uint32Array(ranges.length + 2));
   const alternatives = patterns.filter(pattern => pattern !== basePattern);
   basePattern = alternatives[rolls[0] % alternatives.length];
   document.querySelector('input[name="pattern"][value="' + basePattern + '"]').checked = true;
@@ -752,10 +854,16 @@ byId('randomize').addEventListener('click', () => {
     slider.value = min + Math.floor(rolls[index + 1] / 2 ** 32 * (max - min + 1));
     syncSlider(slider);
   }
-  hint.textContent = 'Shape randomized. Tap near an arm to grow branches.';
+  const otherPalettes = palettes.filter(palette => palette.some((color, index) => color !== byId(colorFields[index]).value));
+  const palette = otherPalettes[rolls.at(-1) % otherPalettes.length];
+  colorFields.forEach((id, index) => { byId(id).value = palette[index]; });
+  hint.textContent = 'Shape and colors randomized. Tap near an arm to grow branches.';
   rebuild({ animate: true });
 });
-for (const id of ['background', 'color-a', 'color-b', 'ice']) {
+byId('lighting').addEventListener('input', queuePaint);
+reducedMotion.addEventListener('change', queuePaint);
+document.addEventListener('visibilitychange', queuePaint);
+for (const id of ['background', ...colorFields]) {
   byId(id).addEventListener('input', () => {
     const solid = byId('background').value === 'solid';
     byId('color-b').disabled = solid;
@@ -830,7 +938,9 @@ byId('download').addEventListener('click', () => {
   const status = byId('status');
   const exportCanvas = document.createElement('canvas');
   exportCanvas.width = exportCanvas.height = 2048;
-  renderArtwork(exportCanvas.getContext('2d'), 2048, 2048, Infinity, byId('transparent').checked);
+  renderArtwork(exportCanvas.getContext('2d'), 2048, 2048, Infinity, byId('transparent').checked, {
+    phase: reducedMotion.matches ? 0 : performance.now() / 1800,
+  });
   const name = byId('seed').value.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
   exportCanvas.toBlob(blob => {
     if (!blob) {
