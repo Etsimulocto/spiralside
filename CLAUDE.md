@@ -129,7 +129,7 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 18, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.10.87 · build 195**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.10.88 · build 196**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
   every anchor must match exactly once — check counts first) → run it → self-test (~395 checks, must be
@@ -146,8 +146,7 @@ Engine **v2.10.87 · build 195**. Archive + roadmap README: GitHub `Etsimulocto/
   read only via `bloom_published_list()` / `bloom_published_get(id)` (security definer, anon OK).
   Rows now: `demo` = Architect FILE 3 (BloomTest), `cat` = Cat's FILE 3 (beta tester).
 - **Test project:** Bloomfall `.bloom.json` (rooms: Yard, Tunnel, Water Way, Dungeon, Boss!!!!, Level 2).
-- **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick fixes, turret
-  bullets hurting enemies (waiting on details).
+- **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick fixes.
 
 ---
 
