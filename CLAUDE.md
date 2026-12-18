@@ -1,7 +1,7 @@
 # CLAUDE.md — Spiralside
 
 Context file for AI-assisted sessions (Claude Code, Claude Projects).
-Last verified against production: **July 3, 2026**. If this file and the live
+Last verified against production: **July 3, 2026** (BloomStudio section: Dec 18, 2026). If this file and the live
 site disagree, the live site wins — fetch the deployed file before patching.
 
 ---
@@ -123,6 +123,31 @@ DOM. All `.view` elements share the `main` grid cell.
 - Session rhythm: patch → run locally → paste terminal output → next patch.
 - Session handoffs live in Supabase `handoff_docs` (key/content). Read the
   newest handoff at session start.
+
+---
+
+## BLOOMSTUDIO (bloom2d tab) — updated Dec 18, 2026
+
+Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
+Engine **v2.10.87 · build 195**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+
+- **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
+  every anchor must match exactly once — check counts first) → run it → self-test (~395 checks, must be
+  0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
+  copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.10.xx_YYYYMMDD.html`.
+- **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
+  `json.loads`, patch, re-encode with `json.dumps(ensure_ascii=True).replace("<","\\u003c")`.
+  Bump ENGINE + BLOOM_BUILD in the outer head and the inner meta / `window.ENGINE` strings; prepend
+  a WHAT'S NEW entry (it lands on the manual's UPDATES tab automatically).
+- **Cloud saves:** `bloom_projects (user_id, slot, project_json, engine_version, updated_at)`;
+  slot 0 = autosave. Trigger `bloom_slot_cap_trg` caps free users at 1 named slot (paid = 10, via
+  `user_usage.bloomstudio_paid`). Local FILES live in IndexedDB `bloomstudio-files` (build 187).
+- **Demo games:** `bloom_published (id, owner, slot, label, sort, active)` — admin adds rows with SQL;
+  read only via `bloom_published_list()` / `bloom_published_get(id)` (security definer, anon OK).
+  Rows now: `demo` = Architect FILE 3 (BloomTest), `cat` = Cat's FILE 3 (beta tester).
+- **Test project:** Bloomfall `.bloom.json` (rooms: Yard, Tunnel, Water Way, Dungeon, Boss!!!!, Level 2).
+- **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick fixes, turret
+  bullets hurting enemies (waiting on details).
 
 ---
 
