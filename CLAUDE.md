@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.13.7 · build 227**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.14.0 · build 229**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~427 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~429 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -152,6 +152,8 @@ Engine **v2.13.7 · build 227**. Archive + roadmap README: GitHub `Etsimulocto/B
   Outfits point at sprites by **id**; parts are sprites with `slot`, pose from the last name word.
 - **New sprite-index refs** must be added to `deleteSprite` remaps (`bsRemapPoses` / `bsRemapRoomSprites`),
   `bsUsedBy` and `bsSpriteRefs`, and new project keys to PROJECT_KEYS + `bloomData` + `bloomPatchFrom`.
+- **Powers:** `REWARD_POWERS` drives every list (brush, abilities, Logic, STATUS, LOOKS); per-power colour / glyph /
+  blurb in `POWER_INFO`, names also in `POWER_NAMES`. Tuning: `state.gearTune` (`gearTune()`), `state.powerTune` (`powerTune()`).
 - **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick + ladder fixes.
 
 ---
