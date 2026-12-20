@@ -1,7 +1,7 @@
 # CLAUDE.md — Spiralside
 
 Context file for AI-assisted sessions (Claude Code, Claude Projects).
-Last verified against production: **July 3, 2026** (BloomStudio section: Dec 18, 2026). If this file and the live
+Last verified against production: **July 3, 2026** (BloomStudio section: Dec 20, 2026). If this file and the live
 site disagree, the live site wins — fetch the deployed file before patching.
 
 ---
@@ -126,15 +126,15 @@ DOM. All `.view` elements share the `main` grid cell.
 
 ---
 
-## BLOOMSTUDIO (bloom2d tab) — updated Dec 18, 2026
+## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.10.88 · build 196**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.13.7 · build 227**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~395 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~427 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
-  copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.10.xx_YYYYMMDD.html`.
+  copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
   `json.loads`, patch, re-encode with `json.dumps(ensure_ascii=True).replace("<","\\u003c")`.
   Bump ENGINE + BLOOM_BUILD in the outer head and the inner meta / `window.ENGINE` strings; prepend
@@ -146,7 +146,13 @@ Engine **v2.10.88 · build 196**. Archive + roadmap README: GitHub `Etsimulocto/
   read only via `bloom_published_list()` / `bloom_published_get(id)` (security definer, anon OK).
   Rows now: `demo` = Architect FILE 3 (BloomTest), `cat` = Cat's FILE 3 (beta tester).
 - **Test project:** Bloomfall `.bloom.json` (rooms: Yard, Tunnel, Water Way, Dungeon, Boss!!!!, Level 2).
-- **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick fixes.
+- **Images:** `state.imageLib = [{id,name,url}]`; layers use `{src:'lib', lib:id}`, title/menu use `'lib:<id>'` refs.
+  Room FX keys must be listed in `Component.ROOM_XKEYS` or backups drop them.
+- **Hero looks:** `state.heroLooks = { outfits:[{id,name,when,poses:{pose:spriteId}}], parts:[{id,part:'Slot|name',when,behind}] }`.
+  Outfits point at sprites by **id**; parts are sprites with `slot`, pose from the last name word.
+- **New sprite-index refs** must be added to `deleteSprite` remaps (`bsRemapPoses` / `bsRemapRoomSprites`),
+  `bsUsedBy` and `bsSpriteRefs`, and new project keys to PROJECT_KEYS + `bloomData` + `bloomPatchFrom`.
+- **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick + ladder fixes.
 
 ---
 
