@@ -2,7 +2,7 @@
 import { state } from './state.js';
 export let selectedModel = '4o';
 let panelOpen=false,sttEnabled=true,ttsEnabled=false,recognition=null,isRecording=false;
-export const MODELS={haiku:{label:'Haiku',cost_in:0.80,cost_out:4.00},'4o':{label:'Sky / 4o',cost_in:0.15,cost_out:0.60},sonnet:{label:'Sonnet',cost_in:3.00,cost_out:15.00}};
+export const MODELS={haiku:{label:'Haiku',cost_in:0.80,cost_out:4.00},'4o':{label:'Sky / 4o',cost_in:0.15,cost_out:0.60},luna:{label:'Sky / Luna',cost_in:0.10,cost_out:0.50},sonnet:{label:'Sonnet',cost_in:3.00,cost_out:15.00}};
 const MARGIN=1.17,AVG_IN=500,AVG_OUT=200;
 function estimateCost(k){const m=MODELS[k];if(!m)return '';return ((m.cost_in*AVG_IN+m.cost_out*AVG_OUT)/1000000*MARGIN/0.00001).toFixed(0);}
 export function selectModel(m){selectedModel=m;window.selectedModel=m;_renderRows();_updateIndicator();}
@@ -44,7 +44,7 @@ function _outside(e){
 }
 export function togglePanelSection(id){const body=document.getElementById('psec-'+id);const chev=document.getElementById('pchev-'+id);if(!body)return;const open=body.classList.toggle('open');if(chev)chev.textContent=open?'▲':'▼';}
 export function updateInputMenu(){_renderRows();_updateIndicator();}
-function _renderRows(){Object.keys(MODELS).forEach(k=>{const row=document.getElementById('mrow-'+k);const chk=document.getElementById('mcheck-'+k);if(row)row.classList.toggle('active',k===selectedModel);if(chk)chk.classList.toggle('on',k===selectedModel);const cost=document.getElementById('mcost-'+k);if(cost)cost.textContent='-'+estimateCost(k)+' cr';});}
+function _renderRows(){Object.keys(MODELS).forEach(k=>{document.querySelectorAll('[id="mrow-'+k+'"]').forEach(row=>row.classList.toggle('active',k===selectedModel));document.querySelectorAll('[id="mcheck-'+k+'"]').forEach(chk=>chk.classList.toggle('on',k===selectedModel));document.querySelectorAll('[id="mcost-'+k+'"]').forEach(cost=>cost.textContent='-'+estimateCost(k)+' cr');});}
 function _updateIndicator(){
   // update chat tab indicator
   const el=document.getElementById('model-indicator-label');

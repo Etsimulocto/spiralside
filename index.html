@@ -1982,7 +1982,7 @@
           <button id="sidebar-toggle" title="hide sidebar" onclick="window._toggleSidebar()">‹ tabs</button>
           <button id="tab-split" onclick="window.toggleSplitMode()" title="split screen — view two tabs side by side"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="2"/><line x1="7" y1="1" x2="7" y2="13"/></svg> split</button>
         </div>
-        <div class="version-badge" id="version-badge" onclick="window._toggleUpdateNotes()" title="what’s new" style="cursor:pointer">v0.9.76</div>        <div class="header-right">
+        <div class="version-badge" id="version-badge" onclick="window._toggleUpdateNotes()" title="what’s new" style="cursor:pointer">v0.9.77</div>        <div class="header-right">
           <div class="credits-badge" id="credits-badge" onclick="switchView('store')">∞ free</div>
         </div>
       </div>
@@ -2135,6 +2135,12 @@
             <div class="mrow-cost" id="mcost-4o">-0.0001 cr</div>
             <div class="mrow-check on" id="mcheck-4o"></div>
           </div>
+          <div class="mrow" id="mrow-luna" onclick="selectModel('luna')">
+            <div class="mrow-icon" style="background:rgba(124,106,247,0.1);color:#a78bfa;">☾</div>
+            <div style="flex:1"><div class="mrow-name">Sky / Luna</div><div class="mrow-desc">character · gpt-6-luna</div></div>
+            <div class="mrow-cost" id="mcost-luna">-18 cr</div>
+            <div class="mrow-check" id="mcheck-luna"></div>
+          </div>
           <div class="mrow" id="mrow-sonnet" onclick="selectModel('sonnet')">
             <div class="mrow-icon" style="background:rgba(247,106,138,0.1);color:#f76a8a;">✦</div>
             <div style="flex:1"><div class="mrow-name">Sonnet</div><div class="mrow-desc">smart · sonnet-4-5</div></div>
@@ -2189,6 +2195,12 @@
             <div style="flex:1"><div class="mrow-name">Sky / 4o</div><div class="mrow-desc">character · gpt-4o-mini</div></div>
             <div class="mrow-cost" id="mcost-4o">-0.0001 cr</div>
             <div class="mrow-check on" id="mcheck-4o"></div>
+          </div>
+          <div class="mrow" id="mrow-luna" onclick="selectModel('luna')">
+            <div class="mrow-icon" style="background:rgba(124,106,247,0.1);color:#a78bfa;">☾</div>
+            <div style="flex:1"><div class="mrow-name">Sky / Luna</div><div class="mrow-desc">character · gpt-6-luna</div></div>
+            <div class="mrow-cost" id="mcost-luna">-18 cr</div>
+            <div class="mrow-check" id="mcheck-luna"></div>
           </div>
           <div class="mrow" id="mrow-sonnet" onclick="selectModel('sonnet')">
             <div class="mrow-icon" style="background:rgba(247,106,138,0.1);color:#f76a8a;">✦</div>
