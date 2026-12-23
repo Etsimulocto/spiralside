@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.24.2 · build 248**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.25.0 · build 249**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~448 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~449 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -162,7 +162,7 @@ Engine **v2.24.2 · build 248**. Archive + roadmap README: GitHub `Etsimulocto/B
   (`bsFpsCfg()`: fov, sens, mouse, pitch, invert, fill, map, res); mouse look = pointer lock on `_playStage`
   (`bsRayLockTry` / `bsRayMouseMove`), pitch = horizon shift `_rayPitch`; minimap in `bsRayHud`.
   Per-room looks (ROOM_XKEYS): `rayFloorLook` / `rayCeilLook` ('room' | 'mat:<NAME>' | 'fl:<slot id>', pixels via
-  `bsRayPlaneTex`, 8x8-tile floor-maker art, flows with bgMove), `rayFog` (tiles), `rayFogCol`. Enemies with a sprite billboard from its pixels (`bsRaySpriteRec`).
+  `bsRayPlaneTex`, 8x8-tile floor-maker art, flows with bgMove), `rayFog` (tiles), `rayFogCol`. `rayHeight` = ceiling height in blocks (1-4, `bsRayHeight`; walls stack via `bsRayWallCol`, eye stays at 0.5, billboards clamped under the ceiling) — build 249. Enemies with a sprite billboard from its pixels (`bsRaySpriteRec`).
   Painted floor/ceiling cells: `room.rayPaint = {looks:[src], floor:[cell->look+1], ceil:[...]}`, brushKind 'rayfloor'
   (`bsRayPaint`), pixels per cell via `bsRayPaintPT`; looks cached by cfg in `bsRayPlaneTexSrc` / `bsRayLookSwatch`.
   Minimap drawing is shared (`bsMiniMapDraw`); HUD kind 'minimap' (`bsHudMapPaint`) suppresses the corner map;
