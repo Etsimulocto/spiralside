@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.28.2 · build 254**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.29.0 · build 255**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~454 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~455 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -154,7 +154,9 @@ Engine **v2.28.2 · build 254**. Archive + roadmap README: GitHub `Etsimulocto/B
   `bsUsedBy` and `bsSpriteRefs`, and new project keys to PROJECT_KEYS + `bloomData` + `bloomPatchFrom`.
 - **Powers:** `REWARD_POWERS` drives every list (brush, abilities, Logic, STATUS, LOOKS); per-power colour / glyph /
   blurb in `POWER_INFO`, names also in `POWER_NAMES`. Tuning: `state.gearTune` (`gearTune()`), `state.powerTune` (`powerTune()`).
-- **HUD:** tool 14 · HUD = play stage not running (`_hudPreview`, sample values via `bsHudSample`). Dragged badges store
+- **HUD:** tool 14 · HUD = play stage not running (`_hudPreview`, sample values via `bsHudSample`). HUD FRAME (build 255): `hud.frame = {on,src:'paint'|'lib',lib,w,h,px,op,fps}`
+  (`bsHudFrameOf`), canvas `[data-hud-frame]` z 214 over the board via `bsHudFrameSync` (placeHudOffsets + drawRaycaster); editor = imperative
+  overlay `bsHudFrameEditor` (PEN/ERASE/RECT/FILL/PICK, presets `bsHudFramePreset` doom/visor/corners, `bsHudFrameResample`). Dragged badges store
   `pos {x,y,ax,ay}` (fractions of the board) and live in the `[data-hud-free]` layer; others still flow in zones.
 - **First-person (raycast rooms):** `drawRaycaster()` — rays are un-normalised (perpendicular distance, no fisheye).
   Shots / bombs / blasts are canvas-drawn by `bsRayShots` (their DOM nodes sit under the canvas); world flashes via
