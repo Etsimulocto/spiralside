@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.26.0 · build 250**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.27.0 · build 251**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~450 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~451 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -167,7 +167,10 @@ Engine **v2.26.0 · build 250**. Archive + roadmap README: GitHub `Etsimulocto/B
   (column y-buffer renderer into one pixel buffer: floors at height, step faces, flat ceiling, stacked walls; ledge occlusion
   for billboards in `_rayOcc` / `bsRayOccBot`). Flat rooms keep the old path (now eye-height aware: `bsRayEyeZ`). Hero `player.z/vz`
   in `bsRayZStep` (gravity 12, jump 4.3 = J / SPACE when mouse-locked / pad Y; steps <= 0.55 walk up); `collides()` hook
-  `bsRayHBlock` (hero: cell > z+0.55; others: probes straddling > 0.55). Map brush 'rayheight' (`bsRayHPaint`, `bsRayHUI`, badges `bsRayHLayer`). Enemies with a sprite billboard from its pixels (`bsRaySpriteRec`).
+  `bsRayHBlock` (hero: cell > z+0.55; others: probes straddling > 0.55). Map brush 'rayheight' (`bsRayHPaint`, `bsRayHUI`, badges `bsRayHLayer`).
+  Build 251: hazard floors `room.rayHurt = {src: bool}` (`bsRayHurtOn`: override, else painted lava/nukage/acid/slime/magma hurt by name,
+  room base look safe) in `bsRayHazardStep` (1 heart/s when grounded on it; heat suit safe); lifts `room.rayLift` (1 per cell, brush flag
+  `state.rayLiftMode`): `bsRayFH` = `bsRayFHBase` + live lift overlay `bsRayLiftF` (`_rayLifts.groups` {cells,top,low,cur,st}) stepped by `bsRayLiftStep`. Enemies with a sprite billboard from its pixels (`bsRaySpriteRec`).
   Painted floor/ceiling cells: `room.rayPaint = {looks:[src], floor:[cell->look+1], ceil:[...]}`, brushKind 'rayfloor'
   (`bsRayPaint`), pixels per cell via `bsRayPaintPT`; looks cached by cfg in `bsRayPlaneTexSrc` / `bsRayLookSwatch`.
   Minimap drawing is shared (`bsMiniMapDraw`); HUD kind 'minimap' (`bsHudMapPaint`) suppresses the corner map;
