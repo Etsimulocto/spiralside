@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.22.0 · build 244**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.23.0 · build 245**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~444 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~445 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -167,6 +167,7 @@ Engine **v2.22.0 · build 244**. Archive + roadmap README: GitHub `Etsimulocto/B
   (`bsRayPaint`), pixels per cell via `bsRayPaintPT`; looks cached by cfg in `bsRayPlaneTexSrc` / `bsRayLookSwatch`.
   Minimap drawing is shared (`bsMiniMapDraw`); HUD kind 'minimap' (`bsHudMapPaint`) suppresses the corner map;
   the HUD tool previews first-person rooms via `bsRayPreviewDraw` (rayMode also true when `_hudPreview`).
+  Wall faces: `state.tileWallFace = {tile: spriteId}` (PROJECT_KEY) read first in `rayTileTex` (Tiles › FIRST-PERSON WALL FACE).
 - **DOOM!!!!! (Architect FILE 4)** is the first-person showcase: HANGAR → NUKAGE PLANT → HELL KEEP, Imp / Pinky /
   Lost Soul sprites (folder DOOM/Monsters), Overlord boss = Cacodemon. Add new first-person features there.
 - **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick + ladder fixes.
