@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.18.0 · build 239**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.19.0 · build 240**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~439 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~440 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -158,7 +158,9 @@ Engine **v2.18.0 · build 239**. Archive + roadmap README: GitHub `Etsimulocto/B
   `pos {x,y,ax,ay}` (fractions of the board) and live in the `[data-hud-free]` layer; others still flow in zones.
 - **First-person (raycast rooms):** `drawRaycaster()` — rays are un-normalised (perpendicular distance, no fisheye).
   Shots / bombs / blasts are canvas-drawn by `bsRayShots` (their DOM nodes sit under the canvas); world flashes via
-  `bsRayFxAdd`; screen feedback in `bsRayOverlay`; billboards from `rasterEl` carry a glow margin (`rec.pad`). Render cap `RAY_RES_CAP`.
+  `bsRayFxAdd`; screen feedback in `bsRayOverlay`; billboards from `rasterEl` carry a glow margin (`rec.pad`). Game-wide FPS settings in `state.fpsCfg`
+  (`bsFpsCfg()`: fov, sens, mouse, pitch, invert, fill, map, res); mouse look = pointer lock on `_playStage`
+  (`bsRayLockTry` / `bsRayMouseMove`), pitch = horizon shift `_rayPitch`; minimap in `bsRayHud`.
 - **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick + ladder fixes.
 
 ---
