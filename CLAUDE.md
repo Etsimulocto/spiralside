@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.24.1 · build 247**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.24.2 · build 248**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~447 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~448 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -169,7 +169,7 @@ Engine **v2.24.1 · build 247**. Archive + roadmap README: GitHub `Etsimulocto/B
   the HUD tool previews first-person rooms via `bsRayPreviewDraw` (rayMode also true when `_hudPreview`).
   Wall faces: `state.tileWallFace = {tile: spriteId}` (PROJECT_KEY) read first in `rayTileTex` (Tiles › FIRST-PERSON WALL FACE).
   Enemy blueprint `fpsLift` / `fpsSize` (`bsFpsEnemyOf`); fpsCfg also turn, bob, gunSize, gunX, gunY; weapon skin slot
-  `weapon:<id>:fp` = first-person gun sprite (WEAPON_SLOTS 'fp').
+  `weapon:<id>:fp` = first-person gun sprite (WEAPON_SLOTS 'fp'); also listed in Sprites › ENTITIES as "Weapon · <name> · FPS" (kind 'wfp', build 248).
 - **DOOM!!!!! (Architect FILE 4)** is the first-person showcase: HANGAR → NUKAGE PLANT → HELL KEEP, Imp / Pinky /
   Lost Soul sprites (folder DOOM/Monsters), Overlord boss = Cacodemon. Add new first-person features there.
 - **Next:** timer WHEN IT STARTS, 2-player live, real-controller check of the stick + ladder fixes.
