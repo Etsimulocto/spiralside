@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.29.2 · build 257**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.29.3 · build 258**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~457 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~458 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -150,6 +150,9 @@ Engine **v2.29.2 · build 257**. Archive + roadmap README: GitHub `Etsimulocto/B
   menu item `arg`, `settings.startRoom`, `tileBackups` keys). Doors: `to` = 'prev' | number | anything else = next.
 - **Perf rule (build 257):** never render sprite art as a DIV per pixel. `buildSpritePreview` = one `<img>` from `bsPxURL(px)`
   (WeakMap cache + checksum). The old grids put 266k nodes in the Actor tool and froze the tab ("page not responding").
+- **CLEAN UP (build 258):** Project panel button -> `bsCleanUp` (stashBackup first): `bsCleanRooms` (bgImage/bgLib when bg!='image',
+  leftover layer/overlay img, unused rayPaint looks renumbered, all-zero rayFloorH/rayLift) + `bsCleanLib` (lib ids not found in bloomData text,
+  credits [img:name] kept) + dangling tileWallFace / entitySkins; clears caches + tileBackups. New leftover kinds go in those two functions.
 - **Images:** `state.imageLib = [{id,name,url}]`; layers use `{src:'lib', lib:id}`, title/menu use `'lib:<id>'` refs.
   Room FX keys must be listed in `Component.ROOM_XKEYS` or backups drop them.
 - **Hero looks:** `state.heroLooks = { outfits:[{id,name,when,poses:{pose:spriteId}}], parts:[{id,part:'Slot|name',when,behind}] }`.
