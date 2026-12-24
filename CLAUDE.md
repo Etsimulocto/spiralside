@@ -134,10 +134,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.29.4 · build 259**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.29.5 · build 260**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~459 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~460 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -185,7 +185,7 @@ Engine **v2.29.4 · build 259**. Archive + roadmap README: GitHub `Etsimulocto/B
   Build 251: hazard floors `room.rayHurt = {src: bool}` (`bsRayHurtOn`: override, else painted lava/nukage/acid/slime/magma hurt by name,
   room base look safe) in `bsRayHazardStep` (1 heart/s when grounded on it; heat suit safe); lifts `room.rayLift` (1 per cell, brush flag
   `state.rayLiftMode`): `bsRayFH` = `bsRayFHBase` + live lift overlay `bsRayLiftF` (`_rayLifts.groups` {cells,top,low,cur,st}) stepped by `bsRayLiftStep`.
-  Build 252 (height rooms only, `_rayHOn`): shots carry `rz`/`rvz` — hero shots auto-aim vertically at the monster nearest the
+  Build 252 (260: every first-person room, `_rayOn`; crosshair + overlay at screen centre H/2, untargeted shots climb at look pitch/32 per px): shots carry `rz`/`rvz` — hero shots auto-aim vertically at the monster nearest the
   line of fire (`bsRayArrowZ`, else look pitch), monster shots aim at the hero (`bsRayFoeZ`); a cell floor above the shot stops it; hits need
   `bsRayZIn` vs `bsRayEnBody`. Pickups gated by height via `bsRayPickGate` (wraps updateEntities, hides items >0.6 off for one frame).
   Flyers (`bsRayEnFlies`: behavior fly / ax.mv fly|float / fpsLift>0) skip the ledge rule via `_rayCurEn` set in updateEntities. Enemies with a sprite billboard from its pixels (`bsRaySpriteRec`).
