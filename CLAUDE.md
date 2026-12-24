@@ -134,10 +134,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.29.3 · build 258**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.29.4 · build 259**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~458 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~459 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
