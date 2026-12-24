@@ -134,10 +134,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.29.5 · build 260**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.29.6 · build 261**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~460 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~461 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -180,7 +180,7 @@ Engine **v2.29.5 · build 260**. Archive + roadmap README: GitHub `Etsimulocto/B
   Floor heights (build 250): `room.rayFloorH` = number per cell (-2..+3, clamped to ceiling-0.75 by `bsRayHClamp`); any non-zero → `bsRayDrawH`
   (column y-buffer renderer into one pixel buffer: floors at height, step faces, flat ceiling, stacked walls; ledge occlusion
   for billboards in `_rayOcc` / `bsRayOccBot`). Flat rooms keep the old path (now eye-height aware: `bsRayEyeZ`). Hero `player.z/vz`
-  in `bsRayZStep` (gravity 12, jump 4.3 = J / SPACE when mouse-locked / pad Y; steps <= 0.55 walk up); `collides()` hook
+  in `bsRayZStep` (gravity 12, jump 4.3 = J / SPACE when mouse-locked / pad A; build 261: FPS pad X/R2 fire, fire reads SPACE not `action`; steps <= 0.55 walk up); `collides()` hook
   `bsRayHBlock` (hero: cell > z+0.55; others: probes straddling > 0.55). Map brush 'rayheight' (`bsRayHPaint`, `bsRayHUI`, badges `bsRayHLayer`).
   Build 251: hazard floors `room.rayHurt = {src: bool}` (`bsRayHurtOn`: override, else painted lava/nukage/acid/slime/magma hurt by name,
   room base look safe) in `bsRayHazardStep` (1 heart/s when grounded on it; heat suit safe); lifts `room.rayLift` (1 per cell, brush flag
