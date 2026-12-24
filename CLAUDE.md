@@ -129,10 +129,10 @@ DOM. All `.view` elements share the `main` grid cell.
 ## BLOOMSTUDIO (bloom2d tab) — updated Dec 20, 2026
 
 Single-file 2D game engine at `bloomstudio/index.html` (iframe in `js/app/views/bloomstudio.js`).
-Engine **v2.29.1 · build 256**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
+Engine **v2.29.2 · build 257**. Archive + roadmap README: GitHub `Etsimulocto/BloomStudio`.
 
 - **Ship a build:** write `scripts/bloomstudio_buildNNN_patch.py` (copy the previous one; ASCII only;
-  every anchor must match exactly once — check counts first) → run it → self-test (~456 checks, must be
+  every anchor must match exactly once — check counts first) → run it → self-test (~457 checks, must be
   0 fail) + a live Playwright test of the feature → plain `git push origin main` → check Vercel READY →
   copy to `Etsimulocto/BloomStudio` as `BloomStudio_v2.x.y_YYYYMMDD.html`.
 - **Bundle format:** the app is a JSON string in `<script type="__bundler/template">`; decode with
@@ -148,6 +148,8 @@ Engine **v2.29.1 · build 256**. Archive + roadmap README: GitHub `Etsimulocto/B
 - **Test project:** Bloomfall `.bloom.json` (rooms: Yard, Tunnel, Water Way, Dungeon, Boss!!!!, Level 2).
 - **Rooms:** `addRoom` / `bsRoomDelete` (build 256; pure remap `bsRoomDelData`: numbered door `to`, tele `room`, rule goto_room `val`,
   menu item `arg`, `settings.startRoom`, `tileBackups` keys). Doors: `to` = 'prev' | number | anything else = next.
+- **Perf rule (build 257):** never render sprite art as a DIV per pixel. `buildSpritePreview` = one `<img>` from `bsPxURL(px)`
+  (WeakMap cache + checksum). The old grids put 266k nodes in the Actor tool and froze the tab ("page not responding").
 - **Images:** `state.imageLib = [{id,name,url}]`; layers use `{src:'lib', lib:id}`, title/menu use `'lib:<id>'` refs.
   Room FX keys must be listed in `Component.ROOM_XKEYS` or backups drop them.
 - **Hero looks:** `state.heroLooks = { outfits:[{id,name,when,poses:{pose:spriteId}}], parts:[{id,part:'Slot|name',when,behind}] }`.
