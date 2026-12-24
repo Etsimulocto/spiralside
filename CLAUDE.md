@@ -77,6 +77,11 @@ DOM. All `.view` elements share the `main` grid cell.
 - Substring trap: `initSpiralCutView` contains `initSpiral` — always match
   full import paths, never loose substrings.
 
+### Background loops (Dec 2026)
+- BloomStudio is a same-origin iframe = same main thread as the shell. Every shell rAF loop must idle while
+  `body.gm-full` (bloom2d / bloom3d open) and while its own view is hidden: sky.js, spiral.js, particles.js,
+  musicview.js (rafGen counter), views/bloomengine.js all do (setTimeout 250 check-back). New loops: same pattern.
+
 ### Data / state
 - IndexedDB `spiralside` — bump DB version when adding object stores.
 - `you_card` lives in the **sheets** IDB store (`id:'you'`) — NOT prints.

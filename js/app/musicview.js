@@ -13,6 +13,7 @@ import { getMusicState, setVolumeExternal,
 
 // ── STATE ─────────────────────────────────────────────────────
 let rafId     = null;   // requestAnimationFrame handle
+let rafGen    = 0;      // bumped by startRaf / stopRaf so an idle check-back never revives a stopped loop
 let analyser  = null;   // Web Audio analyser node
 let dataArr   = null;   // Uint8Array for frequency data
 let audioCtx  = null;   // AudioContext
@@ -147,7 +148,16 @@ function syncUI() {
 // ── RAF LOOP ──────────────────────────────────────────────────
 function startRaf() {
   stopRaf();
+  const gen = ++rafGen;
   function frame() {
+    // Draw only while the music view is on screen and no engine tab (bloom2d / bloom3d) is open;
+    // otherwise check back 4x a second. The audio itself keeps playing either way.
+    const mv = document.getElementById('view-music');
+    if (document.body.classList.contains('gm-full') || !mv || !mv.classList.contains('active')) {
+      rafId = null;
+      setTimeout(() => { if (gen === rafGen && !rafId) rafId = requestAnimationFrame(frame); }, 250);
+      return;
+    }
     drawVisualizer();
     updateProgress();
     rafId = requestAnimationFrame(frame);
@@ -156,6 +166,7 @@ function startRaf() {
 }
 
 function stopRaf() {
+  rafGen++;   // cancels a pending idle check-back too
   if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
 }
 

@@ -131,6 +131,14 @@ function _beLoop() {
   if (!st.canvas||!document.getElementById('view-bloomengine')) {
     if (st.animId){cancelAnimationFrame(st.animId);st.animId=null;} return;
   }
+  // The view element never goes away (it is only hidden), so the check above never stopped the loop.
+  // Idle while the view is hidden or an engine tab (bloom2d / bloom3d) is open; resume on its own.
+  const beView = document.getElementById('view-bloomengine');
+  if (document.body.classList.contains('gm-full') || !beView.classList.contains('active')) {
+    st.animId = null;
+    setTimeout(() => { if (!st.animId && _BEState === st) st.animId = requestAnimationFrame(_beLoop); }, 250);
+    return;
+  }
   const C=st.canvas,ctx=st.ctx,W=C.width,H=C.height,cx=W/2,cy=H/2;
   const entropy=_beG('entropy')/100, radial=_beG('radial')/100, vortex=_beG('vortex')/100;
   const sineF=_beG('sine')/100, sineA=_beG('sinamp')/100, cosF=_beG('cos')/100;

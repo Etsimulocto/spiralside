@@ -126,6 +126,15 @@ function drawStar(x, y, r) {
 // ── FRAME LOOP ────────────────────────────────────────────
 function frame() {
   if (!running) return;
+  // Engine tabs (bloom2d / bloom3d, body.gm-full) share this page's main thread with the game.
+  // Blank the overlay once, then just check back 4x a second until the engine tab closes.
+  if (document.body.classList.contains('gm-full')) {
+    if (!cv._bgIdle) { ctx.clearRect(0, 0, W, H); cv._bgIdle = true; }
+    raf = null;
+    setTimeout(() => { if (running && !raf) raf = requestAnimationFrame(frame); }, 250);
+    return;
+  }
+  cv._bgIdle = false;
   ctx.clearRect(0, 0, W, H);
   const preset = cfg.preset;
 
