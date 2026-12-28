@@ -26,6 +26,13 @@
 //   tag    : optional small badge (e.g. "usb" = needs a plugged-in device)
 export const LAB_APPS = [
   {
+    id: 'palette',
+    icon: '⚛︎',            // atom symbol, text style
+    name: "god's palette",
+    blurb: 'zero point to cats: 3D map of matter',
+    href: '/gods-palette/',
+  },
+  {
     id: 'snowflake',
     icon: '❄︎',
     name: "cold's snowflake studio",
