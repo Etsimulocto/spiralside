@@ -29,7 +29,7 @@ export const LAB_APPS = [
     id: 'palette',
     icon: '⚛︎',            // atom symbol, text style
     name: "god's palette",
-    blurb: 'zero point to cats: 3D map of matter',
+    blurb: 'zero point to crystals: 3D map',
     href: '/gods-palette/',
   },
   {
