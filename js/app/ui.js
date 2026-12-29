@@ -122,6 +122,7 @@ export function toggleSplitMode() {
   const app  = document.getElementById('screen-app');
   if (!root || !app) return;
   if (_splitOn) {
+    window.closeRoundtableView?.();
     app.style.display = 'none';
     root.style.display = 'flex';
     _buildPanels();
@@ -290,6 +291,7 @@ export function switchView(id) {
   }
   // Lazy-init view on first visit
   const viewInits = {
+    roundtable: () => window.initRoundtableView && window.initRoundtableView(),
     store:     () => { window.initStoreView  && window.initStoreView();  updateCreditDisplay(); },
     studio:    () => window.initStudioView   && window.initStudioView(),
     cut:       () => window.initCutView      && window.initCutView(),
@@ -318,6 +320,7 @@ export function switchView(id) {
     window[`on${id[0].toUpperCase()}${id.slice(1)}Open`]();
   }
   const prevViewId = state.activeView;
+  if (prevViewId === 'roundtable' && id !== 'roundtable') window.closeRoundtableView?.();
   state.activeView = id;
 
   // Close FAB (if it still exists)
@@ -338,7 +341,7 @@ export function switchView(id) {
   if (nextTab?.onOpen) nextTab.onOpen();
 
   // Header glow color per view
-  const glowColors = { chat: '#00F6D6', codex: '#FF4BCB', studio: '#7c6af7', vault: '#7B5FFF', forge: '#FFD93D', music: '#00F6D6', library: '#FF4BCB', store: '#00F6D6', style: '#7B5FFF', account: '#4DA3FF' };
+  const glowColors = { chat: '#00F6D6', roundtable: '#9b88ff', codex: '#FF4BCB', studio: '#7c6af7', vault: '#7B5FFF', forge: '#FFD93D', music: '#00F6D6', library: '#FF4BCB', store: '#00F6D6', style: '#7B5FFF', account: '#4DA3FF' };
   document.getElementById('header-glow').style.background = glowColors[id] || '#00F6D6';
 
   // Highlight active FAB icon
