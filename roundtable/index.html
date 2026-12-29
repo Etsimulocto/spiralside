@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>ACT IV • The Round Table</title>
+<link rel="stylesheet" href="./roundtable.css">
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head><body>
+<header><a href="/" class="brand">◈ SPIRALSIDE</a><span class="badge">PRIVATE PILOT • ACT IV</span><span id="connection" role="status">Connecting…</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">THE SPIRAL OPENS</p><h1>THE ROUND<br><span>TABLE</span></h1><p>One room. Two human seats. A crew of minds.</p></div><div class="sigil" aria-hidden="true">◎</div></section>
+<section id="login" class="panel" hidden><h2>Take your seat</h2><p>Sign into your SpiralSide account on this same website, then return to the Round Table.</p><a class="primary" href="/">Open SpiralSide login</a></section>
+<section id="lobby" class="panel" hidden>
+ <div class="sectionhead"><h2>Your rooms</h2><button id="refresh" class="ghost">Refresh</button></div><div id="rooms"></div>
+ <div class="lobbygrid"><form id="create"><h3>Host a Table</h3><label>Your seat<input id="ownerName" value="Architect" maxlength="40" required></label><label>Guest seat<input id="guestName" value="Cat" maxlength="40" required></label><button class="primary">Create private room</button></form>
+ <form id="join"><h3>Accept an invitation</h3><label>One-time code<input id="joinCode" maxlength="128" autocomplete="off" spellcheck="false" required></label><button class="primary">Join room</button><p>The code only works with the verified email invited by the host.</p></form></div>
+</section>
+<section id="table" hidden>
+ <div class="roomtop"><button id="back" class="ghost">← Rooms</button><button id="closeRoom" class="ghost">Close room</button><div><h2 id="roomTitle">The Round Table</h2><p id="roomState">Private room</p></div><label class="mode">Room mode<select id="mode"><option value="hangout">Hangout</option><option value="brainstorm">Brainstorm</option><option value="story">Storytelling</option><option value="adventure">Adventure</option></select></label></div>
+ <div class="layout">
+ <aside class="panel seats"><p class="eyebrow">TAKE YOUR SEAT</p><div class="human"><span class="orb violet">A</span><div><strong id="hostLabel">Architect</strong><small>HOST</small></div></div><div class="human"><span class="orb rose">C</span><div><strong id="guestLabel">Cat</strong><small id="guestStatus">INVITED SEAT</small></div></div><div class="rule"></div>
+ <p class="eyebrow">THE CREW • TAP TO CALL</p><div id="crew"></div><div class="hint">Crew only speaks when summoned. No automatic AI back-and-forth.</div>
+ <form id="inviteForm" hidden><h3>Invite your guest</h3><label>Guest's SpiralSide login email<input id="inviteEmail" type="email" maxlength="254" required autocomplete="off"></label><button class="primary">Create 24h code</button><button type="button" id="revoke" class="ghost">Revoke code</button><div id="inviteOutput" hidden><label>Share this code privately<input id="inviteCode" readonly></label><button type="button" class="ghost" id="copy">Copy code</button></div></form>
+ <form id="noteForm"><h3>Shared room note</h3><label>Host-approved lore / story context<textarea id="note" maxlength="2000" placeholder="No approved note yet"></textarea></label><button id="saveNote" class="ghost">Save shared note</button></form>
+ </aside>
+ <section class="panel conversation">
+ <div class="sectionhead"><div><p class="eyebrow">SHARED CHANNEL</p><h2>Live table chat</h2></div><span id="busy" class="badge">READY</span></div>
+ <div id="messages" role="log" aria-live="polite" aria-label="Shared room messages"></div>
+ <form id="send"><label for="target">Speak to</label><select id="target"><option value="none">Humans only • no AI cost</option><option value="sky">Sky</option><option value="cold">Cold</option><option value="monday">Monday</option><option value="grit">G.R.I.T.</option><option value="adytum">Adytum</option><option value="roundtable">Whole Round Table</option></select>
+ <label for="body" class="sr">Message</label><textarea id="body" maxlength="2000" required placeholder="Say something… or call @Monday"></textarea><div class="actions"><span id="cost">Human messages are free. Crew replies use caller's usual Luna credits or daily allowance.</span><button class="primary" id="sendBtn">Send ↗</button></div></form>
+ </section></div>
+ <p class="privacy">Room messages are visible to both seats and the selected AI. Personal SpiralSide chats, vaults and canon are not imported. 10 crew requests per room per UTC day. Only approved rooms can be created in this pilot.</p>
+</section>
+<p id="error" role="alert" hidden></p>
+</main><footer>SPIRALSIDE • ACT IV / THE ROUND TABLE <span>v0.1 • private pilot</span></footer>
+<script type="module" src="./roundtable.js"></script></body></html>
