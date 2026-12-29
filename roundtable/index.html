@@ -18,6 +18,21 @@
  <div class="layout">
  <aside class="panel seats"><p class="eyebrow">TAKE YOUR SEAT</p><div class="human"><span class="orb violet">A</span><div><strong id="hostLabel">Architect</strong><small>HOST</small></div></div><div class="human"><span class="orb rose">C</span><div><strong id="guestLabel">Cat</strong><small id="guestStatus">INVITED SEAT</small></div></div><div class="rule"></div>
  <p class="eyebrow">THE CREW • TAP TO CALL</p><div id="crew"></div><div class="hint">Crew replies are disabled until billing checks are complete. Human messages are free.</div>
+
+ <details id="dropOrder" class="drop-order"><summary><span class="drop-emblem" aria-hidden="true">✦</span><span><strong>The Order of the Drop</strong><small>12 CANON MENTORS • OPEN ROSTER</small></span></summary><p class="hint">The twelve zodiac mentors of the Spiral. Their particle archetypes are story symbolism. Their AI voices will be available after the crew is enabled.</p><ol class="drop-list" aria-label="Order of the Drop mentors">
+  <li class="drop-seat" style="--drop-color:#ff6767"><span class="drop-glyph" aria-hidden="true">♈</span><div><strong>Aurelion Vark</strong><span class="drop-title">First Ignition of the Drop</span><small>Aries · Proton</small></div></li>
+  <li class="drop-seat" style="--drop-color:#b18c6f"><span class="drop-glyph" aria-hidden="true">♉</span><div><strong>Thessa Vale</strong><span class="drop-title">The Unmoving Shell</span><small>Taurus · Neutron</small></div></li>
+  <li class="drop-seat" style="--drop-color:#63dfee"><span class="drop-glyph" aria-hidden="true">♊</span><div><strong>Velix Twinthread</strong><span class="drop-title">The Split Tongue</span><small>Gemini · Electron</small></div></li>
+  <li class="drop-seat" style="--drop-color:#7bd7ff"><span class="drop-glyph" aria-hidden="true">♋</span><div><strong>Marrowine Keth</strong><span class="drop-title">Keeper of the Shell Memory</span><small>Cancer · Gluon</small></div></li>
+  <li class="drop-seat" style="--drop-color:#ffca61"><span class="drop-glyph" aria-hidden="true">♌</span><div><strong>Solarion Rex</strong><span class="drop-title">The Radiant Command</span><small>Leo · Photon</small></div></li>
+  <li class="drop-seat" style="--drop-color:#ddd6ab"><span class="drop-glyph" aria-hidden="true">♍</span><div><strong>Virex Null</strong><span class="drop-title">The Substructure Surgeon</span><small>Virgo · Quark</small></div></li>
+  <li class="drop-seat" style="--drop-color:#c8a3ff"><span class="drop-glyph" aria-hidden="true">♎</span><div><strong>Lexum Vire</strong><span class="drop-title">The Arbiter of Equal Weight</span><small>Libra · Boson</small></div></li>
+  <li class="drop-seat" style="--drop-color:#9d65c1"><span class="drop-glyph" aria-hidden="true">♏</span><div><strong>Nyx Veil</strong><span class="drop-title">The Unseen Passage</span><small>Scorpio · Neutrino</small></div></li>
+  <li class="drop-seat" style="--drop-color:#fb9d58"><span class="drop-glyph" aria-hidden="true">♐</span><div><strong>Orion Vanth</strong><span class="drop-title">The Farshot Prophet</span><small>Sagittarius · Tachyon (forbidden velocity myth)</small></div></li>
+  <li class="drop-seat" style="--drop-color:#a7a3d9"><span class="drop-glyph" aria-hidden="true">♑</span><div><strong>Doran Krael</strong><span class="drop-title">Bearer of the Deep Weight</span><small>Capricorn · Graviton (mythic force carrier)</small></div></li>
+  <li class="drop-seat" style="--drop-color:#70e5da"><span class="drop-glyph" aria-hidden="true">♒</span><div><strong>Kairos Vant</strong><span class="drop-title">The Invisible Majority</span><small>Aquarius · Dark Matter</small></div></li>
+  <li class="drop-seat" style="--drop-color:#80bcff"><span class="drop-glyph" aria-hidden="true">♓</span><div><strong>Eidol Maris</strong><span class="drop-title">The Last Tide</span><small>Pisces · Muon (unstable echo state)</small></div></li>
+ </ol></details>
  <form id="inviteForm" hidden><h3>Invite your guest</h3><label>Guest's SpiralSide login email<input id="inviteEmail" type="email" maxlength="254" required autocomplete="off"></label><button class="primary">Create 24h invite link</button><button type="button" id="revoke" class="ghost">Revoke invite</button><div id="inviteOutput" hidden><label>Share this link privately<input id="inviteCode" readonly></label><button type="button" class="ghost" id="copy">Copy invite link</button></div></form>
  <form id="noteForm"><h3>Shared room note</h3><label>Host-approved lore / story context<textarea id="note" maxlength="2000" placeholder="No approved note yet"></textarea></label><button id="saveNote" class="ghost">Save shared note</button></form>
  </aside>
@@ -30,5 +45,5 @@
  <p class="privacy">Room messages are stored server-side and visible to both seats. When crew replies are enabled, calling the crew shares room context with OpenAI. Personal SpiralSide chats, vaults and canon are not imported. 10 crew requests per room per UTC day. Only approved rooms can be created in this pilot.</p>
 </section>
 <p id="error" role="alert" hidden></p>
-</main><footer>SPIRALSIDE • ACT IV / THE ROUND TABLE <span>v0.2 • private room tab</span></footer>
+</main><footer>SPIRALSIDE • ACT IV / THE ROUND TABLE <span>v0.3 • private room tab</span></footer>
 <script type="module" src="./roundtable.js"></script></body></html>
