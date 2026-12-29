@@ -17,28 +17,39 @@ async function api(path,method="GET",data){
  if(r.status===404&&roomId&&path==="/rooms/"+roomId){epoch++;roomId=null;room=null;$("messages").replaceChildren();show("lobby");loadRooms().catch(()=>{});}
  if(!r.ok)throw Error(typeof result.detail==="string"?result.detail:"Request failed.");return result;
 }
-function reset(){active=false;actor=null;roomId=null;room=null;epoch++;lastRendered="";lastFailedRequest=null;$("messages").replaceChildren();$("inviteCode").value="";$("body").value="";$("note").value="";$("error").hidden=true;$("roomTitle").textContent="The Round Table";$("rooms").replaceChildren();$("joinCode").value="";$("inviteEmail").value="";$("pendingInvite").hidden=true;$("inviteOutput").hidden=true;$("connection").textContent="Not signed in";show("login")}
+function reset(){$("target").value="none";$("consentCrew").checked=false;active=false;actor=null;roomId=null;room=null;epoch++;lastRendered="";lastFailedRequest=null;$("messages").replaceChildren();$("inviteCode").value="";$("body").value="";$("note").value="";$("error").hidden=true;$("roomTitle").textContent="The Round Table";$("rooms").replaceChildren();$("joinCode").value="";$("inviteEmail").value="";$("pendingInvite").hidden=true;$("inviteOutput").hidden=true;$("connection").textContent="Not signed in";show("login")}
 function buildCrew(){
- for(const [id,name,desc,color] of CREW){const b=txt("button","","crewseat");b.type="button";b.style.setProperty("--seat",color);b.dataset.target=id;const o=txt("span",name[0],"orb");const d=txt("span","");d.append(txt("strong",name),txt("small",desc));b.append(o,d);b.addEventListener("click",()=>{$("target").value=id;highlight();$("body").focus()});$("crew").append(b)}
+ for(const [id,name,desc,color] of CREW){const b=txt("button","","crewseat");b.type="button";b.style.setProperty("--seat",color);b.dataset.target=id;const o=txt("span",name[0],"orb");const d=txt("span","");d.append(txt("strong",name),txt("small",desc));b.append(o,d);b.addEventListener("click",()=>selectTarget(id));$("crew").append(b)}
 }
+function selectTarget(id){
+ $("target").value=id;$("consentCrew").checked=false;highlight();$("body").focus()
+}
+function aiEnabled(){return !!(settings.ai_enabled&&room?.ai_enabled)}
 function highlight(){
- for(const e of $("crew").children){e.disabled=!settings.ai_enabled;e.classList.toggle("selected",e.dataset.target===$("target").value)}
- for(const o of $("target").options)o.disabled=o.value!=="none"&&!settings.ai_enabled;
- if(!settings.ai_enabled)$("target").value="none";
- $("cost").textContent=$("target").value==="none"?"Human messages use no AI credits.":"One Luna reply uses the caller's credits (17.55) or free allowance.";
+ const enabled=aiEnabled(),remaining=room?.ai_remaining??0;
+ for(const e of [...$("crew").children,...document.querySelectorAll(".drop-call")]){
+   e.disabled=!enabled||remaining===0;e.classList.toggle("selected",e.dataset.target===$("target").value);
+ }
+ for(const o of $("target").options)o.disabled=o.value!=="none"&&(!enabled||remaining===0);
+ if(!enabled||remaining===0){$("target").value="none";$("consentCrew").checked=false}
+ const ai=$("target").value!=="none";
+ $("shareCrew").hidden=!ai;
+ $("cost").textContent=ai?"Shared crew beta: "+remaining+"/10 attempts left today (UTC). No account credit deduction.":"Human messages use no AI credits."+(enabled?" • Crew beta "+remaining+"/10 left.":"");
+ $("sendBtn").disabled=sending||(ai&&(!enabled||room?.pending||!$("consentCrew").checked));
+ $("sendBtn").textContent=ai?"Summon ↗":"Send ↗";
 }
 async function loadRooms(){
  const list=await api("/rooms");$("rooms").replaceChildren();for(const r of list){const box=txt("div","","roomcard");const label=txt("div","");label.append(txt("strong",r.title),txt("small",(r.owner?"HOST":"GUEST")+" • "+(r.guest_joined?"TWO SEATS":"WAITING")));const b=txt("button","Enter →","ghost");b.addEventListener("click",()=>enter(r.id).catch(e=>err(e.message)));box.append(label,b);$("rooms").append(box)}
  if(!list.length)$("rooms").append(txt("p","No tables yet. Open the private link your host sent you.","empty"));
 }
-async function enter(id){epoch++;roomId=id;room=null;lastRendered="";lastFailedRequest=null;$("messages").replaceChildren();$("note").value="";$("inviteCode").value="";$("inviteOutput").hidden=true;await refreshRoom(true);if(room)show("table")}
-async function leave(){epoch++;roomId=null;room=null;lastFailedRequest=null;$("messages").replaceChildren();$("body").value="";$("inviteCode").value="";$("inviteOutput").hidden=true;show("lobby");await loadRooms()}
+async function enter(id){$("target").value="none";$("consentCrew").checked=false;epoch++;roomId=id;room=null;lastRendered="";lastFailedRequest=null;$("messages").replaceChildren();$("note").value="";$("inviteCode").value="";$("inviteOutput").hidden=true;await refreshRoom(true);if(room)show("table")}
+async function leave(){$("target").value="none";$("consentCrew").checked=false;epoch++;roomId=null;room=null;lastFailedRequest=null;$("messages").replaceChildren();$("body").value="";$("inviteCode").value="";$("inviteOutput").hidden=true;show("lobby");await loadRooms()}
 function render(r){
  const oldNote=room?.room_note??""; if(document.activeElement!==$("note")&&$("note").value===oldNote)$("note").value=r.room_note??"";$("note").readOnly=!r.owner;$("saveNote").hidden=!r.owner;
- room=r;$("roomTitle").textContent=r.title;$("hostLabel").textContent=r.owner_name;$("guestLabel").textContent=r.guest_name;$("guestStatus").textContent=r.guest_joined?"JOINED":"OPEN INVITATION SEAT";
+ room=r;highlight();$("roomTitle").textContent=r.title;$("hostLabel").textContent=r.owner_name;$("guestLabel").textContent=r.guest_name;$("guestStatus").textContent=r.guest_joined?"JOINED":"OPEN INVITATION SEAT";
  $("roomState").textContent=r.guest_joined?"Invite-only · two seats joined":"Invite-only · waiting for guest";
  $("inviteForm").hidden=!r.owner||r.guest_joined;$("closeRoom").textContent=r.owner?"Close room":"Leave room";$("mode").disabled=!r.owner;$("mode").value=r.mode;$("busy").textContent=r.pending?"CREW SPEAKING…":"READY";
- $("sendBtn").disabled=sending||(r.pending&&$("target").value!=="none");
+ highlight();
  const version=JSON.stringify(r.messages);
  if(version===lastRendered)return;lastRendered=version;const box=$("messages"),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;box.replaceChildren();
  if(!r.messages.length)box.append(txt("p","The table is quiet. Say hello to begin.","empty"));
@@ -69,17 +80,19 @@ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("inviteCod
 $("closeRoom").onclick=async()=>{if(!room||!confirm("Close the shared room for both seats? Its transcript will be retained but neither seat will be able to reopen it."))return;try{await api("/rooms/"+roomId+(room.owner?"/close":"/leave"),"POST");await leave()}catch(e){err(e.message)}};
 $("back").onclick=()=>leave().catch(e=>err(e.message));$("refresh").onclick=()=>loadRooms().catch(e=>err(e.message));
 $("mode").onchange=async()=>{try{await api("/rooms/"+roomId+"/mode","POST",{mode:$("mode").value});await refreshRoom(true)}catch(e){err(e.message);if(room)$("mode").value=room.mode}};
-$("target").onchange=()=>{highlight();if(room)$("sendBtn").disabled=sending||(room.pending&&$("target").value!=="none")};
+$("target").onchange=()=>{$("consentCrew").checked=false;highlight()};
+$("consentCrew").onchange=highlight;
+for(const b of document.querySelectorAll(".drop-call"))b.onclick=()=>selectTarget(b.dataset.target);
 $("send").addEventListener("submit",async e=>{
  e.preventDefault();if(sending||!roomId)return;
  let body=$("body").value.trim(),target=$("target").value;
- const direct=body.match(/^@(sky|cold|monday|grit|adytum|roundtable)\b/i);if(direct&&settings.ai_enabled)target=direct[1].toLowerCase();
  if(!body||room?.pending&&target!=="none"){err("Wait for the crew's current reply.");return}
+ if(target!=="none"&&(!aiEnabled()||!$("consentCrew").checked)){err("Confirm sharing this summon first.");return}
  const current=roomId,stamp=epoch,request_id=lastFailedRequest?.body===body&&lastFailedRequest?.target===target?lastFailedRequest.id:crypto.randomUUID();
  sending=true;$("sendBtn").disabled=true;$("busy").textContent=target==="none"?"SENDING…":"CREW SPEAKING…";
- try{const result=await api("/rooms/"+current+"/send","POST",{body,target,request_id});if(stamp===epoch){$("body").value="";lastFailedRequest=null;if(result.reply_failed)err("Crew reply failed; the reservation was returned.");await refreshRoom(true)}}
+ try{const result=await api("/rooms/"+current+"/send","POST",{body,target,request_id,consent:target!=="none"&&$("consentCrew").checked});if(stamp===epoch){$("body").value="";lastFailedRequest=null;selectTarget("none");if(result.reply_failed)err("Crew reply unavailable. The beta attempt was counted.");await refreshRoom(true)}}
  catch(e){if(stamp===epoch){lastFailedRequest={body,target,id:request_id};err(e.message);await refreshRoom(true).catch(()=>{})}}
- finally{sending=false;if(stamp===epoch){$("sendBtn").disabled=!!room?.pending&&$("target").value!=="none"}}
+ finally{sending=false;if(stamp===epoch)highlight()}
 });
 buildCrew();highlight();
 async function boot(){
