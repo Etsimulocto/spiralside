@@ -91,6 +91,12 @@ with sync_playwright() as pw:
     host.goto(base);host.locator('#tab-roundtable').click()
     h=frame(host);expect(h.locator("#lobby")).to_be_visible()
     h.get_by_role("button",name="Create private room").click();expect(h.locator("#table")).to_be_visible()
+    expect(h.locator("#dropOrder summary")).to_contain_text("The Order of the Drop")
+    h.locator("#dropOrder summary").click()
+    expect(h.locator("#dropOrder .drop-seat")).to_have_count(12)
+    expect(h.locator("#dropOrder .drop-seat").first).to_contain_text("Aurelion Vark")
+    expect(h.locator("#dropOrder .drop-seat").last).to_contain_text("Eidol Maris")
+    h.locator("#dropOrder summary").click()
     h.locator("#inviteEmail").fill("cat@example.test");h.get_by_role("button",name="Create 24h invite link").click()
     expect(h.locator("#inviteOutput")).to_be_visible();link=h.locator("#inviteCode").input_value()
     assert link==base+"/?tab=roundtable#rtinvite="+CODE
@@ -114,7 +120,10 @@ with sync_playwright() as pw:
     h.locator("#body").fill("Hello Cat!");h.locator("#sendBtn").click()
     expect(g.locator("#messages")).to_contain_text("Hello Cat",timeout=9000)
     assert [x[3]["target"] for x in calls if x[2].endswith("/send")]==["none","none"]
+    g.locator("#dropOrder summary").click()
+    expect(g.locator("#dropOrder .drop-seat")).to_have_count(12)
     assert g.locator("html").evaluate("(e)=>e.scrollWidth<=e.clientWidth")
+    g.locator("#dropOrder summary").click()
     # Auth/session reuse: no more login, close/reopen, no cached private DOM after signout.
     guest.locator("#tab-chat").click();expect(guest.locator('iframe')).to_have_count(0)
     guest.locator("#tab-roundtable").click();expect(g.locator("#lobby")).to_be_visible()
