@@ -45,6 +45,7 @@ import { buildFAB, toggleFAB, switchView, setFontSize, loadFontSize,
          buyPack, handlePayPalReturn,
          restoreTabOrder, initTabDrag }        from './ui.js';
 import { state }                                   from './state.js';
+import { initRoundtableView, hasRoundtableInvite } from './roundtable-shell.js';
 import { selectModel, toggleInputMenu, updateInputMenu, initModels } from './models.js';
 import { initStoreView, updateStoreView }          from './views/store.js';
 import { initSpiralCutView }                       from './views/spiralcut.js';
@@ -90,6 +91,7 @@ window.closePanel        = () => {};
 window.switchPanelTab    = (tab) => window.switchView(tab);
 window.toggleFAB         = toggleFAB;
 window.switchView        = switchView;
+window.initRoundtableView = initRoundtableView;
 window.initPiView        = () => {
   const el = document.getElementById('view-pi');
   if (!el || el.dataset.initialized) return;
@@ -430,7 +432,7 @@ async function onAppReady() {
   // bad/unknown tab name is a no-op rather than an error.
   try {
     const _qs = new URLSearchParams(window.location.search);
-    const _tab = _qs.get('tab');
+    const _tab = hasRoundtableInvite() ? 'roundtable' : _qs.get('tab');
     if (_tab && !_qs.get('payment') && typeof window.switchView === 'function') {
       setTimeout(() => {
         try { window.switchView(_tab); } catch (e) {}
