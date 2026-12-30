@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.81",
+      "date": "2026-12-30",
+      "title": "Comic Frame Studio",
+      "notes": [
+        "Frames now opens a full comic page composer: eight layouts including angled manga panels, five art directions, and a live page canvas.",
+        "Load images from files or SpiralSide Library, resize/reshape panels, crop artwork, add captions and speech balloons, and compose multi-page projects.",
+        "Export 2× PNGs, transparent frame outlines, or save editable comic projects. Original single-frame designer and saved frames remain available."
+      ]
+    },
+    {
       "version": "v0.9.80",
       "date": "2026-12-30",
       "title": "The Codex: Nimbis C-LA",

@@ -6,6 +6,8 @@
 // Nimbis anchor: js/frames/frames.js
 // ============================================================
 
+import { mountComicStudio } from './comic-studio.js';
+
 // ── IDB HELPERS ───────────────────────────────────────────────────────────────
 // Delegate to db.js functions imported at init time.
 // _dbFns is populated by initFramesView() once db.js is ready.
@@ -429,12 +431,14 @@ export async function initFramesView() {
   view.innerHTML = `
     <div id="frames-inner">
       <div class="frames-tabs">
-        <button class="frames-tab active" id="ftab-make"    onclick="window._framesSwitchTab('make')">✦ make</button>
+        <button class="frames-tab active" id="ftab-comic" onclick="window._framesSwitchTab('comic')">▤ comic pages</button>
+        <button class="frames-tab" id="ftab-make" onclick="window._framesSwitchTab('make')">✦ single frame</button>
         <button class="frames-tab"        id="ftab-library" onclick="window._framesSwitchTab('library')">▣ my frames</button>
       </div>
 
       <!-- ── MAKE TAB ── -->
-      <div class="frames-pane active" id="fpane-make">
+      <div class="frames-pane active" id="fpane-comic"></div>
+      <div class="frames-pane" id="fpane-make">
 
         <!-- STICKY PREVIEW (outside scroll) -->
         <div class="frames-preview-wrap">
@@ -631,6 +635,14 @@ export async function initFramesView() {
       </div>
     </div>
   `;
+
+  // Comic-page composer is independent from the existing reusable frame maker.
+  try { mountComicStudio(view.querySelector('#fpane-comic'), _dbFns); }
+  catch (err) {
+    console.error('[comic-studio]', err);
+    const pane = view.querySelector('#fpane-comic');
+    pane.textContent = 'Comic Studio could not initialize. The single-frame designer and saved frames remain available.';
+  }
 
   // ── STATE ──
   let _cornerStyle = 'bracket';
