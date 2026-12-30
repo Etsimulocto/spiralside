@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.79",
+      "date": "2026-12-30",
+      "title": "The Codex: Crew Dossiers",
+      "notes": [
+        "Expanded five lore profiles with histories, personalities, companions, signature gear and crew relationships.",
+        "Adytum’s archive profile has its own detailed lore section.",
+        "Added quick links to each crew member’s creative corner. No account data changed."
+      ]
+    },
+    {
       "version": "v0.9.78",
       "date": "2026-12-30",
       "title": "The Codex: Meet the Crew",

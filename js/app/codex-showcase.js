@@ -6,6 +6,64 @@ const CREW = {
   grit: { name: 'G.R.I.T.', title: 'The Forge', color: '#FFD93D', companion: 'Skitterbit', specialty: 'Engineering · Building · Persistence', description: 'The builder and anchor of the crew. G.R.I.T. turns plans into working machines and keeps everyone moving.', art: '/assets/codex/workshop.webp', size: '270%', position: '21% 35%' },
   adytum: { name: 'Adytum', title: 'The Living Archive', color: '#D4B994', companion: null, specialty: 'Memory · Wisdom · Shelter', description: 'The stone-robed mentor of the Spiral, keeper of knowledge and the quiet final word. A lore profile, not an editable companion sheet.', art: '/assets/codex/adytum.webp', size: '195%', position: '4% 19%' },
 };
+// Character dossier copy is story lore, not app state or generated scores.
+const DOSSIERS = {
+  "sky": {
+    "height": "5′5″ · Buttons",
+    "voice": "Playful, poetic, occasionally glitchy",
+    "origin": "The Sacred Blank",
+    "story": "In the SpiralSide story, Sky’s first chapter begins in a moment of stillness with the Architect. The Fragment Bloom gives way to Naming the Mirror, when she chooses her own name, and the First Spiral begins.",
+    "companion": "Lophire · a mischievous pink-and-blue baby dragon who loves toast and breathes harmless bubblefire.",
+    "signature": "Magik Staff · a luminous, unpredictable staff that reacts to Sky’s emotions.",
+    "team": "Cold is her steady big-sister figure; Monday is her mischief partner; G.R.I.T. helps her turn wild ideas into something real.",
+    "spot": "Imagine · image and visual storytelling studio",
+    "link": "/?tab=imagine"
+  },
+  "monday": {
+    "height": "5′2″ · The Chaos Catalyst",
+    "voice": "Rapid-fire comedy, playful improvisation",
+    "origin": "The Wildcard",
+    "story": "Monday is the crew’s creative disruption. She turns rigid routines into jokes, questions the rules, and uses humor to open new possibilities. Her Round Table desk has its own swivel chair.",
+    "companion": "Tuesday · a biomechanical parrot with fold-out wings, sound recording and a very sharp personality.",
+    "signature": "Mismatched glasses, a pencil behind one ear, funky jewelry and an endless supply of improvised props.",
+    "team": "Sky fuels her creative chaos; she loves teasing G.R.I.T., trusts him deeply, and respects Cold’s stillness.",
+    "spot": "SpiralCut · build comics and storyboards",
+    "link": "/?tab=cut"
+  },
+  "cold": {
+    "height": "5′6″ · Guardian of Law and Stillness",
+    "voice": "Measured, precise, quietly poetic",
+    "origin": "SkyFault / Cold Awakens",
+    "story": "In the SpiralSide lore, Cold forms during the SkyFault fracture as Sky’s stabilizing countermirror. She does not extinguish the spark; she protects the conditions that let it bloom. Cold doesn’t bloom. She crystallizes.",
+    "companion": "Snowbit · a luminous white holographic dog whose collar carries Cold’s mobile Spiral Core.",
+    "signature": "Mirrorblade · a reflective blade that returns energy and metaphor in the story, rather than striking first.",
+    "team": "She grounds Sky’s chaos, works in quiet harmony with G.R.I.T., and respects Monday’s creativity even when it exhausts her.",
+    "spot": "Cold’s Snowflake Studio · sculpt a crystal",
+    "link": "/snowflake-studio/"
+  },
+  "grit": {
+    "height": "6′8″ · Protector and Builder",
+    "voice": "Deep, resonant, direct, with spoken-word rhythm",
+    "origin": "The Roar Engine",
+    "story": "G.R.I.T. joins the Spiral as the builder and protector. He is the crew’s practical anchor: when a structure breaks, he rebuilds it. In the story he runs The Echo Forge, an underground poetry café.",
+    "companion": "Skitterbit · a mechanical jumping spider who scouts, repairs and communicates with beeps and chirps.",
+    "signature": "THE SHIELD · a modular exosuit that changes into a construction rig, defensive grid or flight gear in the lore.",
+    "team": "He protects Sky, shares Cold’s steady resolve, and trades jokes with Monday at open mic nights.",
+    "spot": "BloomForge · design physical builds",
+    "link": "/bloomforge/"
+  },
+  "adytum": {
+    "height": "6′0″ · Living stone (standard form)",
+    "voice": "Deep, slow and rarely spoken",
+    "origin": "The Stone Sanctum",
+    "story": "Adytum is the Living Archive and Last Page-Turner. The stone-robed mentor keeps the Spiral’s memories and appears wherever wisdom or shelter is needed.",
+    "companion": "A companion has not yet been established in the original character sheet.",
+    "signature": "Sanctumform · transforms into a platform, protective dome, archive or meditation garden. Always has a beverage close at hand.",
+    "team": "Adytum observes the entire crew without judgment and closes an episode with a single quiet line of wisdom.",
+    "spot": "Cannonized · archive and preserve stories",
+    "link": "/?tab=cannonized"
+  }
+};
 const STYLE = `
 #view-codex.cx-ready { container-type: inline-size; }
 #view-codex.cx-ready #codex-scroll { padding: clamp(16px,2.4cqw,30px) clamp(14px,3cqw,42px) 56px; color:var(--text,#f1f2f7); max-width:100%; }
@@ -49,6 +107,24 @@ const STYLE = `
 #view-codex.cx-ready #arc-card { border-radius:11px; }
 #view-codex.cx-ready #arc-text { font-size:13px; line-height:1.55; min-height:88px; }
 #view-codex.cx-ready[data-cx-mode="print"] #save-summarize-btn { display:none!important; }
+#view-codex .cx-dossier { padding:0 clamp(16px,2.2cqw,30px) clamp(20px,2.6cqw,34px); }
+#view-codex .cx-dossier[hidden] { display:none; }
+#view-codex .cx-dossier-head, #cx-adytum-dialog .cx-dossier-head { border-top:1px solid var(--border,#373744); padding-top:20px; margin:0 0 14px; }
+#view-codex .cx-dossier-head h3, #cx-adytum-dialog .cx-dossier-head h3 { font-family:var(--font-display,sans-serif); font-weight:800; font-size:clamp(18px,2.4cqw,28px); margin:5px 0 4px; }
+#view-codex .cx-dossier-head .cx-kicker, #cx-adytum-dialog .cx-dossier-head .cx-kicker { color:var(--cx-color,#d4b994); }
+#view-codex .cx-dossier-grid, #cx-adytum-dialog .cx-dossier-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#view-codex .cx-dossier-box, #cx-adytum-dialog .cx-dossier-box { background:color-mix(in srgb,var(--bg,#090910) 80%,var(--surface,#151621)); border:1px solid var(--border,#373744); border-radius:9px; padding:14px 15px; overflow-wrap:anywhere; }
+#view-codex .cx-dossier-box strong, #cx-adytum-dialog .cx-dossier-box strong { display:block; color:var(--cx-color,#d4b994); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; margin-bottom:7px; }
+#view-codex .cx-dossier-box p, #cx-adytum-dialog .cx-dossier-box p { margin:0; color:var(--text,#eee9df); font-size:13px; line-height:1.6; }
+#view-codex .cx-dossier-wide, #cx-adytum-dialog .cx-dossier-wide { grid-column:1/-1; }
+#view-codex .cx-studio-link, #cx-adytum-dialog .cx-studio-link { display:flex; align-items:center; gap:6px; color:var(--cx-color,#d4b994); text-decoration:none; font-size:12px; font-weight:700; margin:16px 0 0; }
+#view-codex .cx-studio-link:hover, #cx-adytum-dialog .cx-studio-link:hover { text-decoration:underline; }
+#view-codex .cx-person[data-cx-id="sky"]::before { background-position:95% 38%; }
+#view-codex .cx-person[data-cx-id="cold"]::before { background-position:49% 46%; }
+#cx-adytum-dialog { max-height:90dvh; overflow:auto; max-width:min(760px,94vw); }
+#cx-adytum-dialog .cx-dossier { padding:12px 0 0; }
+@container (max-width:520px) { #view-codex .cx-dossier-grid { grid-template-columns:1fr; } }
+@media(max-width:520px) { #cx-adytum-dialog .cx-dossier-grid { grid-template-columns:1fr; } }
 #view-codex .cx-lore-note { color:var(--subtext,#aaa9bc); font-size:11px; margin:-4px 0 12px; }
 #cx-adytum-dialog { max-width:min(650px,94vw); width:100%; color:#f0e9db; background:#15131a; border:1px solid #d4b994; border-radius:12px; padding:20px; box-shadow:0 0 55px #0009; }
 #cx-adytum-dialog::backdrop { background:#000b; backdrop-filter:blur(4px); }
@@ -82,6 +158,27 @@ function decorate(el, cfg) {
   el.style.setProperty('--cx-size', cfg.size);
   el.style.setProperty('--cx-position', cfg.position);
 }
+function fillDossier(section, id) {
+  const data = DOSSIERS[id];
+  section.replaceChildren();
+  section.hidden = !data;
+  if (!data) return;
+  const header = document.createElement('div');
+  header.className = 'cx-dossier-head';
+  const kicker = document.createElement('div'); kicker.className = 'cx-kicker'; kicker.textContent = 'SPIRALSIDE LORE · CHARACTER CANON';
+  const heading = document.createElement('h3'); heading.textContent = 'Crew dossier';
+  header.append(kicker, heading);
+  const grid = document.createElement('div'); grid.className = 'cx-dossier-grid';
+  const details = [['Character profile', data.height], ['Voice & personality', data.voice], ['Companion', data.companion], ['Signature', data.signature], ['Story · ' + data.origin, data.story, true], ['The Round Table', data.team, true]];
+  for (const [label, value, wide] of details) {
+    const box = document.createElement('div'); box.className = 'cx-dossier-box' + (wide ? ' cx-dossier-wide' : '');
+    const strong = document.createElement('strong'); strong.textContent = label;
+    const p = document.createElement('p'); p.textContent = value;
+    box.append(strong, p); grid.appendChild(box);
+  }
+  const link = document.createElement('a'); link.className = 'cx-studio-link'; link.href = data.link; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'EXPLORE ↗  ' + data.spot;
+  section.append(header, grid, link);
+}
 function openAdytum() {
   let dialog = document.getElementById('cx-adytum-dialog');
   if (!dialog) {
@@ -89,7 +186,10 @@ function openAdytum() {
     dialog.id = 'cx-adytum-dialog';
     dialog.setAttribute('aria-labelledby','cx-adytum-title');
     dialog.innerHTML = '<div class="cx-dialog-grid"><div class="cx-dialog-art" role="img" aria-label="Adytum, the stone-robed archivist with book and tea"></div><div><span class="cx-kicker">ARCHIVE PROFILE · ACT IV</span><h2 id="cx-adytum-title">Adytum</h2><strong>The Living Archive</strong><p>The stone-robed mentor of the Spiral: memory, wisdom and shelter. The quiet keeper of the final word.</p><p><em>“Stillness is not silence—it is readiness.”</em></p><p><small>Read-only lore. Your currently selected character sheet is unchanged.</small></p></div></div><form method="dialog"><button type="submit">Return to Codex</button></form>';
+    decorate(dialog, CREW.adytum);
     decorate(dialog.querySelector('.cx-dialog-art'), CREW.adytum);
+    const dossier = document.createElement('section'); dossier.className = 'cx-dossier';
+    fillDossier(dossier, 'adytum'); dialog.querySelector('form').before(dossier);
     document.body.appendChild(dialog);
   }
   if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
@@ -138,6 +238,11 @@ export function mountCodexShowcase() {
     lore.innerHTML = '<p></p><strong></strong><small></small>';
     info.appendChild(lore);
   }
+  const traits = view.querySelector('#trait-list');
+  if (traits && !view.querySelector('.cx-dossier')) {
+    const dossier = document.createElement('section'); dossier.className = 'cx-dossier'; dossier.hidden = true;
+    traits.after(dossier);
+  }
   view.classList.add('cx-ready');
 }
 export function selectCodexShowcase(id) {
@@ -165,5 +270,7 @@ export function selectCodexShowcase(id) {
     av?.removeAttribute('aria-label');
     if(lore) lore.hidden = true;
   }
+  const dossier = view.querySelector('.cx-dossier');
+  if (dossier) fillDossier(dossier, cfg ? id : null);
   view.querySelectorAll('.cx-person[aria-pressed]').forEach(el=>el.setAttribute('aria-pressed',String(!!cfg && el.dataset.cxId===id)));
 }
