@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": "v0.9.78",
+      "date": "2026-12-30",
+      "title": "The Codex: Meet the Crew",
+      "notes": [
+        "Illustrated character roster with Sky, Monday, Cold, G.R.I.T. and Adytum lore.",
+        "Large portraits, signature lines, companion details and a more readable trait layout.",
+        "Personal sheets and custom characters remain separate; no data migration.",
+        "Prevent custom-card save/summarize from targeting the previous crew sheet."
+      ]
+    },
+    {
       "version": "v0.9.75",
       "date": "2026-08-19",
       "title": "Enemies Fight Back",

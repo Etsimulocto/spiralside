@@ -11,6 +11,7 @@ import { dbSet, dbGetAll }          from './db.js';
 import { syncSave, syncLoad }         from './sync.js';
 import { getToken }                 from './auth.js';
 import { getChatMsgs }              from './chat.js';
+import { mountCodexShowcase, selectCodexShowcase } from './codex-showcase.js';
 
 // ── BUILD SELECTOR CHIPS ──────────────────────────────────────
 // Renders the horizontal chip row at top of sheet view
@@ -84,6 +85,7 @@ export function buildCharSelector() {
     import('./ui.js').then(({ switchView }) => switchView('forge'));
   };
   container.appendChild(addChip);
+  mountCodexShowcase();
 }
 
 // ── RENDER ACTIVE CHARACTER ───────────────────────────────────
@@ -94,6 +96,7 @@ export function renderActiveChar(id) {
   if (!char) return;
 
   // Update all chip highlight states
+  document.querySelectorAll('#char-selector [id^="chip-print-"]').forEach(chip => chip.classList.remove('active'));
   Object.keys(CHARACTERS).forEach(cid => {
     const chip = document.getElementById(`chip-${cid}`);
     if (chip) _styleChip(chip, cid, cid === id);
@@ -107,6 +110,7 @@ export function renderActiveChar(id) {
 
   // Avatar block
   const av         = document.getElementById('sheet-avatar-lg');
+  av.style.width = ''; av.style.height = ''; av.style.borderRadius = '';
   av.style.border  = `2px solid ${char.color}66`;
   av.style.boxShadow = `0 0 24px ${char.color}44`;
   // Portrait image — used by You card and soul prints
@@ -125,6 +129,7 @@ export function renderActiveChar(id) {
   }
   // You card — make avatar tappable to upload portrait
   av.onclick = null;
+  av.removeAttribute('title');
   av.style.cursor = 'default';
   if (char.isUser) {
     av.title  = 'tap to set portrait';
@@ -373,12 +378,15 @@ export function renderActiveChar(id) {
   if (_czImagineBtn && !char.isUser) _czImagineBtn.style.display = 'none';
   const _czPrintBtn = document.getElementById('make-print-card-btn');
   if (_czPrintBtn) _czPrintBtn.style.display = 'none';
+  selectCodexShowcase(id);
 }
 
 // ── SAVE + SUMMARIZE ──────────────────────────────────────────
 // Saves sheet to IndexedDB, then optionally calls AI to extract
 // traits from the current chat thread and merges them back
 export async function saveSummarize() {
+  // A custom print has its own forge editor; never summarize into the previously selected crew sheet.
+  if (document.getElementById('view-codex')?.dataset.cxMode === 'print') return;
   // ── DOWNLOAD FIRES IMMEDIATELY — before any early-return checks ──
   // This way the user always gets their backup regardless of chat state
   const _youChar = CHARACTERS['you'];
@@ -676,6 +684,9 @@ export async function loadSavedSheets(dbGet) {
 // Called when a user-created print chip is tapped
 // Populates the card face from soul print JSON
 function renderPrintCard(print) {
+  const _isCustomBot = !String(print.id).startsWith('builtin_') && print.id !== 'you_card';
+  selectCodexShowcase('print');
+  document.querySelectorAll('#char-selector [id^="chip-print-"]').forEach(chip => chip.classList.toggle('active', chip.id === 'chip-print-'+print.id));
   window._activePrint = print; // store for edit/delete buttons
   const id   = print.identity || {};
   const char = {
@@ -708,6 +719,7 @@ function renderPrintCard(print) {
     `linear-gradient(90deg,${char.color},transparent)`;
 
   const av = document.getElementById('sheet-avatar-lg');
+  av.onclick = null; av.removeAttribute('title'); av.style.cursor = 'default';
   if (print.portrait_base64) {
     // Show portrait image as avatar
     av.style.backgroundImage = `url(${print.portrait_base64})`;
@@ -830,6 +842,8 @@ function renderPrintCard(print) {
   if (_makeYouBtn) _makeYouBtn.style.display = 'none';
   const _imagineYouBtn = document.getElementById('you-imagine-btn');
   if (_imagineYouBtn) _imagineYouBtn.style.display = 'none';
+  const _youForgeBtn = document.getElementById('yc-edit-forge-btn');
+  if (_youForgeBtn) _youForgeBtn.style.display = 'none';
 
   // Show/create a print-specific card maker button
   let _makePrintBtn = document.getElementById('make-print-card-btn');
@@ -850,19 +864,8 @@ function renderPrintCard(print) {
   _makePrintBtn.style.display = 'block';
   _makePrintBtn.textContent = '\u2736 make my card';
 
-  // ── EDIT IN FORGE BUTTON (you card only) ──
-  const _ycEditBtn = document.createElement('button');
-  _ycEditBtn.textContent = 'edit in forge';
-  _ycEditBtn.style.cssText = 'width:100%;margin-top:8px;padding:11px;background:var(--surface2);border:1px solid var(--teal);border-radius:10px;color:var(--teal);font-family:var(--font-ui);font-size:0.78rem;cursor:pointer;letter-spacing:0.06em;transition:all 0.2s';
-  _ycEditBtn.addEventListener('click', async () => {
-    const { initForgeView } = await import('./views/forge.js');
-    initForgeView();
-    if (window.loadYouCardIntoForge) await window.loadYouCardIntoForge();
-    if (window.switchView) window.switchView('forge');
-  });
-  // Insert after make my card button
-  _makePrintBtn.parentNode.insertBefore(_ycEditBtn, _makePrintBtn.nextSibling);
   _makePrintBtn.onclick = () => window.makePrintCard(print);
+  selectCodexShowcase('print');
 }
 
 // -- MAKE PRINT CARD -----------------------------------------
