@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.82",
+      "date": "2026-12-30",
+      "title": "Frame Lab: Comic & Cartoon Overlays",
+      "notes": [
+        "Rebuilt the reusable frame maker as Frame Lab with ten SpiralSide presets, true aspect-ratio preview, seven aperture shapes and eight standard formats including 1080p/4K cartoon overlays.",
+        "Transparent SVG and full-resolution PNG, editable design JSON with safe-area and aperture metadata, optional preview art, and HD PNG import.",
+        "Saved frames can be exported, edited as a copy, or applied inside Comic Pages. Classic controls and existing saved frames remain intact."
+      ]
+    },
+    {
       "version": "v0.9.81",
       "date": "2026-12-30",
       "title": "Comic Frame Studio",

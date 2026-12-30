@@ -7,6 +7,7 @@
 // ============================================================
 
 import { mountComicStudio } from './comic-studio.js';
+import { mountFrameLab, exportExistingFrame } from './frame-lab.js';
 
 // ── IDB HELPERS ───────────────────────────────────────────────────────────────
 // Delegate to db.js functions imported at init time.
@@ -87,12 +88,13 @@ const BUILTIN_FRAME = {
 function _makeThumbnail(frame) {
   return new Promise(resolve => {
     const canvas = document.createElement('canvas');
-    canvas.width  = 80;
-    canvas.height = 80;
+    canvas.width  = 160;
+    canvas.height = 160;
     const ctx = canvas.getContext('2d');
     // dark background
     ctx.fillStyle = '#0f0f18';
-    ctx.fillRect(0, 0, 80, 80);
+    ctx.fillRect(0, 0, 160, 160);
+    const fit = im => { const scale=Math.min(160/im.naturalWidth,160/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale; ctx.drawImage(im,(160-w)/2,(160-h)/2,w,h); };
 
     if (frame.type === 'svg') {
       // Render SVG string via Blob URL
@@ -100,7 +102,7 @@ function _makeThumbnail(frame) {
       const url  = URL.createObjectURL(blob);
       const img  = new Image();
       img.onload = () => {
-        ctx.drawImage(img, 0, 0, 80, 80);
+        fit(img);
         URL.revokeObjectURL(url);
         resolve(canvas.toDataURL());
       };
@@ -108,7 +110,7 @@ function _makeThumbnail(frame) {
       img.src = url;
     } else if (frame.type === 'png' && frame.pngData) {
       const img = new Image();
-      img.onload  = () => { ctx.drawImage(img, 0, 0, 80, 80); resolve(canvas.toDataURL()); };
+      img.onload  = () => { fit(img); resolve(canvas.toDataURL()); };
       img.onerror = () => resolve(null);
       img.src = frame.pngData;
     } else {
@@ -375,10 +377,7 @@ export async function openFramePicker(opts = {}) {
       img.alt = frame.name;
       thumb.appendChild(img);
     } else if (frame.type === 'svg') {
-      // Inline SVG preview
-      thumb.innerHTML = frame.svgData;
-      const svg = thumb.querySelector('svg');
-      if (svg) svg.style.cssText = 'width:100%;height:100%';
+      const img=document.createElement('img'), url=URL.createObjectURL(new Blob([frame.svgData],{type:'image/svg+xml'}));img.alt=frame.name;img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;img.style.objectFit='contain';thumb.append(img);
     } else {
       thumb.textContent = '▣';
     }
@@ -432,13 +431,15 @@ export async function initFramesView() {
     <div id="frames-inner">
       <div class="frames-tabs">
         <button class="frames-tab active" id="ftab-comic" onclick="window._framesSwitchTab('comic')">▤ comic pages</button>
-        <button class="frames-tab" id="ftab-make" onclick="window._framesSwitchTab('make')">✦ single frame</button>
+        <button class="frames-tab" id="ftab-make" onclick="window._framesSwitchTab('make')">✦ frame lab</button>
+        <button class="frames-tab" id="ftab-classic" onclick="window._framesSwitchTab('classic')">classic</button>
         <button class="frames-tab"        id="ftab-library" onclick="window._framesSwitchTab('library')">▣ my frames</button>
       </div>
 
       <!-- ── MAKE TAB ── -->
       <div class="frames-pane active" id="fpane-comic"></div>
-      <div class="frames-pane" id="fpane-make">
+      <div class="frames-pane" id="fpane-make"></div>
+      <div class="frames-pane" id="fpane-classic">
 
         <!-- STICKY PREVIEW (outside scroll) -->
         <div class="frames-preview-wrap">
@@ -644,6 +645,10 @@ export async function initFramesView() {
     pane.textContent = 'Comic Studio could not initialize. The single-frame designer and saved frames remain available.';
   }
 
+  let _editFrameCopy = null;
+  try { mountFrameLab(view.querySelector('#fpane-make'), {save:saveFrame,switchTab:tab=>window._framesSwitchTab(tab),setEditHandler:fn=>{_editFrameCopy=fn;}}); }
+  catch(err) { console.error('[frame-lab]',err); view.querySelector('#fpane-make').textContent='Frame Lab could not initialize. Classic controls and My Frames remain available.'; }
+
   // ── STATE ──
   let _cornerStyle = 'bracket';
 
@@ -704,7 +709,7 @@ export async function initFramesView() {
     const halftone = _on('fp-halftone-toggle');
     const scanlines= _on('fp-scan-toggle');
     const badge    = _on('fp-badge-toggle');
-    const badgeTxt = _val('fp-badge-text', '01') || '01';
+    const badgeTxt = String(_val('fp-badge-text', '01') || '01').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
     const speed    = _on('fp-speed-toggle');
     const rip      = _on('fp-rip-toggle');
 
@@ -970,15 +975,18 @@ export async function initFramesView() {
       if (frame.thumbnail) {
         const img = document.createElement('img'); img.src=frame.thumbnail; img.alt=frame.name; thumb.appendChild(img);
       } else if (frame.type === 'svg') {
-        thumb.innerHTML = frame.svgData;
-        const svg = thumb.querySelector('svg');
-        if (svg) svg.style.cssText = 'width:100%;height:100%';
+        const img=document.createElement('img'),url=URL.createObjectURL(new Blob([frame.svgData],{type:'image/svg+xml'}));img.alt=frame.name;img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;thumb.append(img);
       }
       const nameEl = document.createElement('div'); nameEl.className='fp-lib-name'; nameEl.textContent=frame.name;
       const delBtn = document.createElement('button'); delBtn.className='fp-lib-del'; delBtn.textContent='✕';
       delBtn.style.display = frame.creator==='builtin' ? 'none' : '';
-      delBtn.addEventListener('click', async e => { e.stopPropagation(); await deleteFrame(frame.id); _framesRenderLibrary(); });
+      delBtn.addEventListener('click', async e => { e.stopPropagation(); if(confirm('Delete this saved frame?')) { await deleteFrame(frame.id); _framesRenderLibrary(); } });
       card.appendChild(thumb); card.appendChild(nameEl); card.appendChild(delBtn);
+      const actions=document.createElement('div'); actions.className='fl-library-actions';
+      const exp=document.createElement('button'); exp.type='button'; exp.textContent='Alpha PNG'; exp.addEventListener('click',async e=>{e.stopPropagation();try{await exportExistingFrame(frame);}catch(err){alert(err.message);}}); actions.append(exp);
+      if(frame.designVersion===2 && frame.design){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit copy';edit.addEventListener('click',e=>{e.stopPropagation();window._framesSwitchTab('make');_editFrameCopy?.(frame);});actions.append(edit);}
+      if(frame.type==='svg'){const vec=document.createElement('button');vec.type='button';vec.textContent='SVG';vec.addEventListener('click',e=>{e.stopPropagation();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([frame.svgData],{type:'image/svg+xml'}));a.href=url;a.download=(frame.name||'frame').replace(/[^a-z0-9_-]+/gi,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1800);});actions.append(vec);}
+      card.append(actions);
       grid.appendChild(card);
     });
   }
@@ -1109,7 +1117,7 @@ function _injectStyles() {
 
     /* ── LIBRARY GRID ── */
     .fp-lib-grid {
-      display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px;
     }
     .fp-lib-card {
       background:var(--surface); border:1px solid var(--border);
@@ -1123,7 +1131,7 @@ function _injectStyles() {
       overflow:hidden; position:relative;
       display:flex; align-items:center; justify-content:center;
     }
-    .fp-lib-thumb img  { width:100%; height:100%; object-fit:cover; }
+    .fp-lib-thumb img  { width:100%; height:100%; object-fit:contain; }
     .fp-lib-thumb svg  { width:100%; height:100%; }
     .fp-lib-name {
       font-size:0.6rem; letter-spacing:0.08em; text-align:center;
