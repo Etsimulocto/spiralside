@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.84",
+      "date": "2026-12-30",
+      "title": "SpiralSide Comic & Cartoon Production Packs",
+      "notes": [
+        "Comic Pages now supports eight independent movable lettering layers per panel: speech, thought, narration, SFX and whisper, with colors, rotation, width, opacity and tails.",
+        "Add shot timing, speaker, camera, motion, transitions and director notes; export the full book ZIP, selected panel PNG, shot list or HD shot pack with separate art, frame and lettering plates.",
+        "Frame Lab adds broadcast, camera and credits presets, and exports a reusable asset ZIP containing SVG, alpha PNG, aperture mask and editable frame design. Classic and existing projects remain supported."
+      ]
+    },
+    {
       "version": "v0.9.83",
       "date": "2026-12-30",
       "title": "Actual Spirals",
