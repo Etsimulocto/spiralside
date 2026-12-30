@@ -646,10 +646,10 @@ export async function initFramesView() {
     pane.textContent = 'Comic Studio could not initialize. The single-frame designer and saved frames remain available.';
   }
 
-  async function _useFrameInComic(frame,scope) {
+  async function _useFrameInComic(frame,scope,mode='style') {
     if(!_comicBridge) throw Error('Comic Pages is unavailable.');
     window._framesSwitchTab('comic');
-    return _comicBridge.applyFrame(frame,scope);
+    return mode==='overlay'?_comicBridge.applyFrame(frame,scope):_comicBridge.applyStyle(frame,scope);
   }
   let _editFrameCopy = null;
   try { mountFrameLab(view.querySelector('#fpane-make'), {save:saveFrame,switchTab:tab=>window._framesSwitchTab(tab),setEditHandler:fn=>{_editFrameCopy=fn;},useInComic:_useFrameInComic}); }
@@ -989,7 +989,7 @@ export async function initFramesView() {
       delBtn.addEventListener('click', async e => { e.stopPropagation(); if(confirm('Delete this saved frame?')) { await deleteFrame(frame.id); _framesRenderLibrary(); } });
       card.appendChild(thumb); card.appendChild(nameEl); card.appendChild(delBtn);
       const actions=document.createElement('div'); actions.className='fl-library-actions';
-      for(const [scope,label] of [['page','Use on page'],['panel','Use on panel']]){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.addEventListener('click',async e=>{e.stopPropagation();try{await _useFrameInComic(frame,scope);}catch(err){alert(err.message);}});actions.append(btn);}
+      for(const [scope,label] of [['page','Style page panels'],['panel','Style selected panel']]){const btn=document.createElement('button');btn.type='button';btn.textContent=frame.type==='png'?(scope==='page'?'Page overlay':'Panel overlay'):label;btn.addEventListener('click',async e=>{e.stopPropagation();try{await _useFrameInComic(frame,scope,frame.type==='png'?'overlay':'style');}catch(err){alert(err.message);}});actions.append(btn);}
       const exp=document.createElement('button'); exp.type='button'; exp.textContent='Alpha PNG'; exp.addEventListener('click',async e=>{e.stopPropagation();try{await exportExistingFrame(frame);}catch(err){alert(err.message);}}); actions.append(exp);
       if(frame.designVersion===2 && frame.design){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit copy';edit.addEventListener('click',e=>{e.stopPropagation();window._framesSwitchTab('make');_editFrameCopy?.(frame);});actions.append(edit);}
       if(frame.type==='svg'){const vec=document.createElement('button');vec.type='button';vec.textContent='SVG';vec.addEventListener('click',e=>{e.stopPropagation();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([frame.svgData],{type:'image/svg+xml'}));a.href=url;a.download=(frame.name||'frame').replace(/[^a-z0-9_-]+/gi,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1800);});actions.append(vec);}

@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.86",
+      "date": "2026-12-30",
+      "title": "Frame Styles Follow Comic Panels",
+      "notes": [
+        "Frame Lab designs now style the actual angled comic panel edges rather than stretching a rectangular frame over the page.",
+        "Apply saved designs to all panels or selected panels, then edit rim, colors, strokes, corners, real spirals, texture and FX in Comic Pages. Panel-specific overrides can inherit the page style.",
+        "The frame style follows panel reshaping, exports with the page, and renders in HD shot plates. Existing page/panel PNG overlays remain available separately."
+      ]
+    },
+    {
       "version": "v0.9.85",
       "date": "2026-12-30",
       "title": "Load Frames into Comic Pages",
