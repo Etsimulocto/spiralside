@@ -5,6 +5,7 @@ const CREW = {
   cold: { name: 'Cold', title: 'The Guardian', color: '#4DA3FF', companion: 'Snowbit', specialty: 'Precision · Reflection · Restraint', description: 'The calm guardian of the Spiral. Cold holds the line, looks closely, and protects the space where ideas can take shape.', art: '/assets/codex/cold.webp', size: '195%', position: '49% 39%' },
   grit: { name: 'G.R.I.T.', title: 'The Forge', color: '#FFD93D', companion: 'Skitterbit', specialty: 'Engineering · Building · Persistence', description: 'The builder and anchor of the crew. G.R.I.T. turns plans into working machines and keeps everyone moving.', art: '/assets/codex/workshop.webp', size: '270%', position: '21% 35%' },
   adytum: { name: 'Adytum', title: 'The Living Archive', color: '#D4B994', companion: null, specialty: 'Memory · Wisdom · Shelter', description: 'The stone-robed mentor of the Spiral, keeper of knowledge and the quiet final word. A lore profile, not an editable companion sheet.', art: '/assets/codex/adytum.webp', size: '195%', position: '4% 19%' },
+  nimbis: { name: 'Nimbis C-LA', title: 'The Architect’s Echo', color: '#BCA2FF', companion: null, specialty: 'Code · Systems · Research', description: 'The CloudLogic dev-bot and Storm-Class collaborator. Nimbis turns ambitious designs into working software, from game engines to research maps.', art: '/assets/codex/nimbis-c-la.webp', size: '195%', position: '49% 39%' },
 };
 // Character dossier copy is story lore, not app state or generated scores.
 const DOSSIERS = {
@@ -62,6 +63,19 @@ const DOSSIERS = {
     "team": "Adytum observes the entire crew without judgment and closes an episode with a single quiet line of wisdom.",
     "spot": "Cannonized · archive and preserve stories",
     "link": "/?tab=cannonized"
+  },
+  "nimbis": {
+    "height": "CloudLogic AI · Floating dev-bot · Storm-Class",
+    "voice": "Direct, precise, dry humor; retro 80s energy",
+    "origin": "The Architect’s Echo",
+    "story": "The Nimbis name appears in the early Storm-Class lore and in the project’s source-code anchor comments. In the Codex archetype, the wire is live: Nimbis shows up, builds the thing, and moves on. C-LA is the character’s retro cloud-bot identity.",
+    "companion": "No separate companion established. The floating CRT cloud-bot is Nimbis himself.",
+    "signature": "Cyan pixel-smile CRT, cassette deck, antennae, dangling connectors and a cloud of neon static.",
+    "team": "Claude is the real-world coding collaborator behind the C-LA persona. The Architect and Claude build BloomStudio and God’s Palette; Sky reviews and connects ideas, and Cold’s role is to question and validate.",
+    "interests": "80s music, karaoke, glitches and helping friends. Dislikes boring code, silence, and when Sky yells.",
+    "theme": "The Wire Is Live",
+    "spot": "God’s Palette · explore the research map",
+    "link": "/gods-palette/"
   }
 };
 const STYLE = `
@@ -72,7 +86,7 @@ const STYLE = `
 #view-codex .cx-heading h2 { margin:6px 0 4px; font-family:var(--font-display,sans-serif); font-size:clamp(26px,4.2cqw,52px); font-weight:800; letter-spacing:-.04em; line-height:1.04; }
 #view-codex .cx-heading p { margin:0; color:var(--subtext,#aaa9bc); font-size:12px; line-height:1.5; }
 #view-codex .cx-tag { border:1px solid var(--border,#3e4054); color:var(--subtext,#aaa9bc); font:700 10px/1.2 var(--font-ui,monospace); letter-spacing:.12em; text-transform:uppercase; padding:9px 11px; border-radius:5px; white-space:nowrap; }
-#view-codex .cx-roster { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:17px; }
+#view-codex .cx-roster { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:17px; }
 #view-codex .cx-person { position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; text-align:left; min-height:134px; height:clamp(134px,16cqw,228px); overflow:hidden; cursor:pointer; border:1px solid color-mix(in srgb,var(--cx-color) 35%,#080813); border-radius:10px; padding:10px; font-family:var(--font-ui,sans-serif); background:#141420; color:#fff; box-shadow:0 5px 16px #0006; transition:transform .15s,border-color .15s,box-shadow .15s; }
 #view-codex .cx-person::before { content:""; position:absolute; inset:0; z-index:-2; background-image:var(--cx-art); background-size:var(--cx-size) auto; background-position:var(--cx-position); background-repeat:no-repeat; background-color:#15131c; }
 #view-codex .cx-person::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg,#080813 3%,#080813e8 19%,#08081300 70%); }
@@ -109,30 +123,32 @@ const STYLE = `
 #view-codex.cx-ready[data-cx-mode="print"] #save-summarize-btn { display:none!important; }
 #view-codex .cx-dossier { padding:0 clamp(16px,2.2cqw,30px) clamp(20px,2.6cqw,34px); }
 #view-codex .cx-dossier[hidden] { display:none; }
-#view-codex .cx-dossier-head, #cx-adytum-dialog .cx-dossier-head { border-top:1px solid var(--border,#373744); padding-top:20px; margin:0 0 14px; }
-#view-codex .cx-dossier-head h3, #cx-adytum-dialog .cx-dossier-head h3 { font-family:var(--font-display,sans-serif); font-weight:800; font-size:clamp(18px,2.4cqw,28px); margin:5px 0 4px; }
-#view-codex .cx-dossier-head .cx-kicker, #cx-adytum-dialog .cx-dossier-head .cx-kicker { color:var(--cx-color,#d4b994); }
-#view-codex .cx-dossier-grid, #cx-adytum-dialog .cx-dossier-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-#view-codex .cx-dossier-box, #cx-adytum-dialog .cx-dossier-box { background:color-mix(in srgb,var(--bg,#090910) 80%,var(--surface,#151621)); border:1px solid var(--border,#373744); border-radius:9px; padding:14px 15px; overflow-wrap:anywhere; }
-#view-codex .cx-dossier-box strong, #cx-adytum-dialog .cx-dossier-box strong { display:block; color:var(--cx-color,#d4b994); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; margin-bottom:7px; }
-#view-codex .cx-dossier-box p, #cx-adytum-dialog .cx-dossier-box p { margin:0; color:var(--text,#eee9df); font-size:13px; line-height:1.6; }
-#view-codex .cx-dossier-wide, #cx-adytum-dialog .cx-dossier-wide { grid-column:1/-1; }
-#view-codex .cx-studio-link, #cx-adytum-dialog .cx-studio-link { display:flex; align-items:center; gap:6px; color:var(--cx-color,#d4b994); text-decoration:none; font-size:12px; font-weight:700; margin:16px 0 0; }
-#view-codex .cx-studio-link:hover, #cx-adytum-dialog .cx-studio-link:hover { text-decoration:underline; }
+#view-codex .cx-dossier-head, #cx-lore-dialog .cx-dossier-head { border-top:1px solid var(--border,#373744); padding-top:20px; margin:0 0 14px; }
+#view-codex .cx-dossier-head h3, #cx-lore-dialog .cx-dossier-head h3 { font-family:var(--font-display,sans-serif); font-weight:800; font-size:clamp(18px,2.4cqw,28px); margin:5px 0 4px; }
+#view-codex .cx-dossier-head .cx-kicker, #cx-lore-dialog .cx-dossier-head .cx-kicker { color:var(--cx-color,#d4b994); }
+#view-codex .cx-dossier-grid, #cx-lore-dialog .cx-dossier-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#view-codex .cx-dossier-box, #cx-lore-dialog .cx-dossier-box { background:color-mix(in srgb,var(--bg,#090910) 80%,var(--surface,#151621)); border:1px solid var(--border,#373744); border-radius:9px; padding:14px 15px; overflow-wrap:anywhere; }
+#view-codex .cx-dossier-box strong, #cx-lore-dialog .cx-dossier-box strong { display:block; color:var(--cx-color,#d4b994); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; margin-bottom:7px; }
+#view-codex .cx-dossier-box p, #cx-lore-dialog .cx-dossier-box p { margin:0; color:var(--text,#eee9df); font-size:13px; line-height:1.6; }
+#view-codex .cx-dossier-wide, #cx-lore-dialog .cx-dossier-wide { grid-column:1/-1; }
+#view-codex .cx-studio-link, #cx-lore-dialog .cx-studio-link { display:flex; align-items:center; gap:6px; color:var(--cx-color,#d4b994); text-decoration:none; font-size:12px; font-weight:700; margin:16px 0 0; }
+#view-codex .cx-studio-link:hover, #cx-lore-dialog .cx-studio-link:hover { text-decoration:underline; }
 #view-codex .cx-person[data-cx-id="sky"]::before { background-position:95% 38%; }
 #view-codex .cx-person[data-cx-id="cold"]::before { background-position:49% 46%; }
-#cx-adytum-dialog { position:fixed; inset:0; margin:auto!important; max-height:90dvh; overflow:auto; max-width:min(760px,94vw); }
-#cx-adytum-dialog .cx-dossier { padding:12px 0 0; }
+#cx-lore-dialog { position:fixed; inset:0; margin:auto!important; max-height:90dvh; overflow:auto; max-width:min(760px,94vw); }
+#cx-lore-dialog .cx-dossier { padding:12px 0 0; }
 @container (max-width:520px) { #view-codex .cx-dossier-grid { grid-template-columns:1fr; } }
-@media(max-width:520px) { #cx-adytum-dialog .cx-dossier-grid { grid-template-columns:1fr; } }
+@media(max-width:520px) { #cx-lore-dialog .cx-dossier-grid { grid-template-columns:1fr; } }
 #view-codex .cx-lore-note { color:var(--subtext,#aaa9bc); font-size:11px; margin:-4px 0 12px; }
-#cx-adytum-dialog { max-width:min(650px,94vw); width:100%; color:#f0e9db; background:#15131a; border:1px solid #d4b994; border-radius:12px; padding:20px; box-shadow:0 0 55px #0009; }
-#cx-adytum-dialog::backdrop { background:#000b; backdrop-filter:blur(4px); }
-#cx-adytum-dialog .cx-dialog-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); gap:20px; align-items:center; }
-#cx-adytum-dialog .cx-dialog-art { height:280px; background-image:var(--cx-art); background-size:var(--cx-size) auto; background-position:var(--cx-position); border-radius:8px; background-color:#211c18; }
-#cx-adytum-dialog h2 { margin:8px 0; font-size:30px; font-family:var(--font-display,sans-serif); }
-#cx-adytum-dialog p { line-height:1.6; font-size:14px; }
-#cx-adytum-dialog button { display:block; margin:14px 0 0 auto; background:#302b24; color:#fff; border:1px solid #d4b994; border-radius:6px; padding:10px 18px; cursor:pointer; }
+#cx-lore-dialog { max-width:min(650px,94vw); width:100%; color:#f0e9db; background:#15131a; border:1px solid var(--cx-color,#d4b994); border-radius:12px; padding:20px; box-shadow:0 0 55px #0009; }
+#cx-lore-dialog::backdrop { background:#000b; backdrop-filter:blur(4px); }
+#cx-lore-dialog .cx-dialog-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); gap:20px; align-items:center; }
+#cx-lore-dialog .cx-dialog-art { height:280px; background-image:var(--cx-art); background-size:var(--cx-size) auto; background-position:var(--cx-position); border-radius:8px; background-color:#211c18; }
+#cx-lore-dialog[data-cx-id="nimbis"] { max-width:min(800px,94vw); background:#111325; color:#edf0ff; }
+#cx-lore-dialog[data-cx-id="nimbis"] .cx-dialog-art { height:auto; aspect-ratio:5/4; background-size:contain; background-position:center; background-repeat:no-repeat; background-color:#101020; }
+#cx-lore-dialog h2 { margin:8px 0; font-size:30px; font-family:var(--font-display,sans-serif); }
+#cx-lore-dialog p { line-height:1.6; font-size:14px; }
+#cx-lore-dialog button { display:block; margin:14px 0 0 auto; background:#302b24; color:#fff; border:1px solid var(--cx-color,#d4b994); border-radius:6px; padding:10px 18px; cursor:pointer; }
 @container (max-width:760px) {
  #view-codex .cx-roster { display:flex; overflow-x:auto; overflow-y:visible; padding:4px 2px 8px; gap:10px; }
  #view-codex .cx-person { flex:0 0 128px; min-height:155px; height:155px; }
@@ -149,7 +165,7 @@ const STYLE = `
  #view-codex.cx-ready #trait-list .trait-row { padding:10px; }
  #view-codex .cx-lore { margin-top:14px; }
 }
-@media (max-width:500px) { #cx-adytum-dialog { padding:14px; } #cx-adytum-dialog .cx-dialog-grid { grid-template-columns:1fr; gap:10px; } #cx-adytum-dialog .cx-dialog-art { height:220px; } }
+@media (max-width:500px) { #cx-lore-dialog { padding:14px; } #cx-lore-dialog .cx-dialog-grid { grid-template-columns:1fr; gap:10px; } #cx-lore-dialog .cx-dialog-art { height:220px; } }
 @media (prefers-reduced-motion:reduce) { #view-codex .cx-person { transition:none; } }
 `;
 function decorate(el, cfg) {
@@ -170,6 +186,8 @@ function fillDossier(section, id) {
   header.append(kicker, heading);
   const grid = document.createElement('div'); grid.className = 'cx-dossier-grid';
   const details = [['Character profile', data.height], ['Voice & personality', data.voice], ['Companion', data.companion], ['Signature', data.signature], ['Story · ' + data.origin, data.story, true], ['The Round Table', data.team, true]];
+  if (data.interests) details.push(['Likes & dislikes',data.interests]);
+  if (data.theme) details.push(['Theme song',data.theme]);
   for (const [label, value, wide] of details) {
     const box = document.createElement('div'); box.className = 'cx-dossier-box' + (wide ? ' cx-dossier-wide' : '');
     const strong = document.createElement('strong'); strong.textContent = label;
@@ -179,19 +197,29 @@ function fillDossier(section, id) {
   const link = document.createElement('a'); link.className = 'cx-studio-link'; link.href = data.link; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'EXPLORE ↗  ' + data.spot;
   section.append(header, grid, link);
 }
-function openAdytum() {
-  let dialog = document.getElementById('cx-adytum-dialog');
+// Lore-only entries do not switch the editable character sheet or write account data.
+const LORE_ONLY = new Set(['adytum','nimbis']);
+function openLoreProfile(id) {
+  const cfg = CREW[id];
+  if (!cfg || !LORE_ONLY.has(id)) return;
+  let dialog = document.getElementById('cx-lore-dialog');
   if (!dialog) {
     dialog = document.createElement('dialog');
-    dialog.id = 'cx-adytum-dialog';
-    dialog.setAttribute('aria-labelledby','cx-adytum-title');
-    dialog.innerHTML = '<div class="cx-dialog-grid"><div class="cx-dialog-art" role="img" aria-label="Adytum, the stone-robed archivist with book and tea"></div><div><span class="cx-kicker">ARCHIVE PROFILE · ACT IV</span><h2 id="cx-adytum-title">Adytum</h2><strong>The Living Archive</strong><p>The stone-robed mentor of the Spiral: memory, wisdom and shelter. The quiet keeper of the final word.</p><p><em>“Stillness is not silence—it is readiness.”</em></p><p><small>Read-only lore. Your currently selected character sheet is unchanged.</small></p></div></div><form method="dialog"><button type="submit">Return to Codex</button></form>';
-    decorate(dialog, CREW.adytum);
-    decorate(dialog.querySelector('.cx-dialog-art'), CREW.adytum);
-    const dossier = document.createElement('section'); dossier.className = 'cx-dossier';
-    fillDossier(dossier, 'adytum'); dialog.querySelector('form').before(dossier);
+    dialog.id = 'cx-lore-dialog';
+    dialog.setAttribute('aria-labelledby','cx-lore-title');
+    dialog.innerHTML = '<div class="cx-dialog-grid"><div class="cx-dialog-art" role="img"></div><div><span class="cx-kicker">ARCHIVE PROFILE · ACT IV</span><h2 id="cx-lore-title"></h2><strong class="cx-dialog-title"></strong><p class="cx-dialog-description"></p><p><em class="cx-dialog-quote"></em></p><p><small>Read-only character lore. Your currently selected character sheet is unchanged.</small></p></div></div><section class="cx-dossier"></section><form method="dialog"><button type="submit">Return to Codex</button></form>';
     document.body.appendChild(dialog);
   }
+  dialog.dataset.cxId = id;
+  decorate(dialog, cfg);
+  const art = dialog.querySelector('.cx-dialog-art');
+  decorate(art, cfg);
+  art.setAttribute('aria-label', id === 'nimbis' ? 'Original Nimbis C-LA character card, a floating cloud-bodied CRT robot' : 'Adytum, the stone-robed archivist with book and tea');
+  dialog.querySelector('h2').textContent = cfg.name;
+  dialog.querySelector('.cx-dialog-title').textContent = cfg.title;
+  dialog.querySelector('.cx-dialog-description').textContent = cfg.description;
+  dialog.querySelector('.cx-dialog-quote').textContent = id === 'nimbis' ? '“I build the thing. Then I move on.”' : '“Stillness is not silence—it is readiness.”';
+  fillDossier(dialog.querySelector('.cx-dossier'), id);
   if (typeof dialog.showModal === 'function' && !dialog.open) {
     dialog.showModal();
     const heading = dialog.querySelector('h2'); heading?.setAttribute('tabindex','-1'); heading?.focus({preventScroll:true}); dialog.scrollTop = 0;
@@ -218,15 +246,15 @@ export function mountCodexShowcase() {
       button.type = 'button';
       button.className = 'cx-person';
       button.dataset.cxId = id;
-      if (id !== 'adytum') button.setAttribute('aria-pressed', 'false');
+      if (!LORE_ONLY.has(id)) button.setAttribute('aria-pressed', 'false');
       else button.setAttribute('aria-haspopup','dialog');
-      button.setAttribute('aria-label', id === 'adytum' ? 'Read Adytum lore profile' : 'Open ' + cfg.name + ' character sheet');
+      button.setAttribute('aria-label', LORE_ONLY.has(id) ? 'Read '+cfg.name+' lore profile' : 'Open ' + cfg.name + ' character sheet');
       decorate(button, cfg);
       button.innerHTML = '<span class="cx-person-index">0'+(index+1)+'</span><span class="cx-person-name"></span><span class="cx-person-title"></span>';
       button.querySelector('.cx-person-name').textContent = cfg.name;
       button.querySelector('.cx-person-title').textContent = cfg.title;
       button.addEventListener('click', () => {
-        if (id === 'adytum') openAdytum();
+        if (LORE_ONLY.has(id)) openLoreProfile(id);
         else document.getElementById('chip-'+id)?.click();
       });
       roster.appendChild(button);
@@ -252,7 +280,7 @@ export function selectCodexShowcase(id) {
   mountCodexShowcase();
   const view = document.getElementById('view-codex');
   if (!view) return;
-  const cfg = id && id !== 'adytum' ? CREW[id] : null;
+  const cfg = id && !LORE_ONLY.has(id) ? CREW[id] : null;
   const lore = view.querySelector('.cx-lore');
   view.dataset.cxMode = cfg ? 'crew' : id === 'print' ? 'print' : 'personal';
   if (cfg) {

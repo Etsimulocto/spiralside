@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.80",
+      "date": "2026-12-30",
+      "title": "The Codex: Nimbis C-LA",
+      "notes": [
+        "A sixth illustrated lore profile joins the Round Table: Nimbis C-LA, the Architect’s Echo.",
+        "Original retro CloudLogic artwork, character history, signature gear, personality, theme song and God’s Palette link.",
+        "Read-only dossier. No AI calls or character/account changes."
+      ]
+    },
+    {
       "version": "v0.9.79",
       "date": "2026-12-30",
       "title": "The Codex: Crew Dossiers",
