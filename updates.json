@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "version": "v0.9.83",
+      "date": "2026-12-30",
+      "title": "Actual Spirals",
+      "notes": [
+        "Frame Lab spiral corners now use real expanding polar curves instead of concentric circular targets.",
+        "Choose Archimedean, logarithmic or golden spirals, adjust the number of turns, and select a repeating spiral texture. The frame opening stays transparent."
+      ]
+    },
+    {
       "version": "v0.9.82",
       "date": "2026-12-30",
       "title": "Frame Lab: Comic & Cartoon Overlays",
