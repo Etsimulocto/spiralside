@@ -121,7 +121,7 @@ const STYLE = `
 #view-codex .cx-studio-link:hover, #cx-adytum-dialog .cx-studio-link:hover { text-decoration:underline; }
 #view-codex .cx-person[data-cx-id="sky"]::before { background-position:95% 38%; }
 #view-codex .cx-person[data-cx-id="cold"]::before { background-position:49% 46%; }
-#cx-adytum-dialog { max-height:90dvh; overflow:auto; max-width:min(760px,94vw); }
+#cx-adytum-dialog { position:fixed; inset:0; margin:auto!important; max-height:90dvh; overflow:auto; max-width:min(760px,94vw); }
 #cx-adytum-dialog .cx-dossier { padding:12px 0 0; }
 @container (max-width:520px) { #view-codex .cx-dossier-grid { grid-template-columns:1fr; } }
 @media(max-width:520px) { #cx-adytum-dialog .cx-dossier-grid { grid-template-columns:1fr; } }
@@ -192,7 +192,10 @@ function openAdytum() {
     fillDossier(dossier, 'adytum'); dialog.querySelector('form').before(dossier);
     document.body.appendChild(dialog);
   }
-  if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+  if (typeof dialog.showModal === 'function' && !dialog.open) {
+    dialog.showModal();
+    const heading = dialog.querySelector('h2'); heading?.setAttribute('tabindex','-1'); heading?.focus({preventScroll:true}); dialog.scrollTop = 0;
+  }
 }
 export function mountCodexShowcase() {
   const view = document.getElementById('view-codex');
