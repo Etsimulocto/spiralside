@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "v0.9.85",
+      "date": "2026-12-30",
+      "title": "Load Frames into Comic Pages",
+      "notes": [
+        "Comic Pages has direct Page Frame and Panel Frame controls. Choose any saved frame and apply it to the entire page or selected panel.",
+        "Frame Lab and My Frames offer Use on Page / Use on Panel buttons, including the unsaved current design without creating extra saved frames.",
+        "Page overlays support opacity and aspect ratio controls and are retained in project and full-page PNG exports."
+      ]
+    },
+    {
       "version": "v0.9.84",
       "date": "2026-12-30",
       "title": "SpiralSide Comic & Cartoon Production Packs",

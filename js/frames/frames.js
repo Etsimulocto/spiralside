@@ -638,15 +638,21 @@ export async function initFramesView() {
   `;
 
   // Comic-page composer is independent from the existing reusable frame maker.
-  try { mountComicStudio(view.querySelector('#fpane-comic'), _dbFns); }
+  let _comicBridge = null;
+  try { _comicBridge = mountComicStudio(view.querySelector('#fpane-comic'), _dbFns); }
   catch (err) {
     console.error('[comic-studio]', err);
     const pane = view.querySelector('#fpane-comic');
     pane.textContent = 'Comic Studio could not initialize. The single-frame designer and saved frames remain available.';
   }
 
+  async function _useFrameInComic(frame,scope) {
+    if(!_comicBridge) throw Error('Comic Pages is unavailable.');
+    window._framesSwitchTab('comic');
+    return _comicBridge.applyFrame(frame,scope);
+  }
   let _editFrameCopy = null;
-  try { mountFrameLab(view.querySelector('#fpane-make'), {save:saveFrame,switchTab:tab=>window._framesSwitchTab(tab),setEditHandler:fn=>{_editFrameCopy=fn;}}); }
+  try { mountFrameLab(view.querySelector('#fpane-make'), {save:saveFrame,switchTab:tab=>window._framesSwitchTab(tab),setEditHandler:fn=>{_editFrameCopy=fn;},useInComic:_useFrameInComic}); }
   catch(err) { console.error('[frame-lab]',err); view.querySelector('#fpane-make').textContent='Frame Lab could not initialize. Classic controls and My Frames remain available.'; }
 
   // ── STATE ──
@@ -983,6 +989,7 @@ export async function initFramesView() {
       delBtn.addEventListener('click', async e => { e.stopPropagation(); if(confirm('Delete this saved frame?')) { await deleteFrame(frame.id); _framesRenderLibrary(); } });
       card.appendChild(thumb); card.appendChild(nameEl); card.appendChild(delBtn);
       const actions=document.createElement('div'); actions.className='fl-library-actions';
+      for(const [scope,label] of [['page','Use on page'],['panel','Use on panel']]){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.addEventListener('click',async e=>{e.stopPropagation();try{await _useFrameInComic(frame,scope);}catch(err){alert(err.message);}});actions.append(btn);}
       const exp=document.createElement('button'); exp.type='button'; exp.textContent='Alpha PNG'; exp.addEventListener('click',async e=>{e.stopPropagation();try{await exportExistingFrame(frame);}catch(err){alert(err.message);}}); actions.append(exp);
       if(frame.designVersion===2 && frame.design){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit copy';edit.addEventListener('click',e=>{e.stopPropagation();window._framesSwitchTab('make');_editFrameCopy?.(frame);});actions.append(edit);}
       if(frame.type==='svg'){const vec=document.createElement('button');vec.type='button';vec.textContent='SVG';vec.addEventListener('click',e=>{e.stopPropagation();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([frame.svgData],{type:'image/svg+xml'}));a.href=url;a.download=(frame.name||'frame').replace(/[^a-z0-9_-]+/gi,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1800);});actions.append(vec);}
